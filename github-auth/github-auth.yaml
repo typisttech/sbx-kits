@@ -1,0 +1,67 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: GitHub authentication
+
+kind: mixin
+
+version: 0.0.1
+
+requires: [deb/gh]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow:
+          - codeload.github.com
+          - github.com
+          - raw.githubusercontent.com
+          - uploads.github.com
+          - hosts: [api.github.com]
+            methods: [GET, HEAD, POST, PATCH, PUT, DELETE]
+          - hosts: [uploads.github.com]
+            methods: [POST, PUT]
+        deny:
+          - hosts: [api.github.com]
+            methods: [DELETE]
+            paths: [/repos/**]
+
+  - type: com.docker.sandbox/credential@1
+    description: GitHub API access for gh GitHub token for gh and git over HTTPS
+    config:
+      service: github
+      phase: [runtime]
+      apiKey:
+        # name: GH_TOKEN
+        proxyManaged: true
+        inject:
+          - {domain: api.github.com, header: Authorization, format: "Bearer %s"}
+          - {domain: codeload.github.com, header: Authorization, format: "Bearer %s"}
+          - {domain: github.com, header: Authorization, format: "Bearer %s"}
+          - {domain: github.com, header: Authorization, username: x-access-token, format: "%s"}
+          - {domain: raw.githubusercontent.com, header: Authorization, format: "Bearer %s"}
+          - {domain: uploads.github.com, header: Authorization, format: "Bearer %s"}
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        # GitHub CLI
+
+        `gh` is installed and on `PATH`.
+
+        Authentication is proxy-managed: `GH_TOKEN` is set to a sentinel and the
+        real credential is injected on requests to:
+          - api.github.com
+          - codeload.github.com
+          - github.com
+          - github.com
+          - raw.githubusercontent.com
+          - uploads.github.com
+        Never print or copy the token; it is not the real value anyway.
+
+        Don't run `gh auth login` — authentication already works.
+
+        Prefer `gh` over raw git for GitHub operations: `gh pr create`,
+        `gh issue list`, `gh run watch`, `gh api` for anything without a
+        dedicated subcommand.

@@ -15,90 +15,51 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - run: curl --proto '=https' --tlsv1.2 -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
-      - run: sudo apt-get install docker-sbx
-      - run: sbx version
-
-      - run: sbx kit validate ./dev
-      - run: sbx kit validate ./codex
-
-  build-and-push:
-    if: github.event_name != 'pull_request' && github.ref_name == 'main'
-    runs-on: ubuntu-24.04-arm
-    needs:
-      - test
     permissions:
       contents: read
-      packages: write
+    runs-on: ubuntu-26.04-arm
+    strategy:
+      matrix:
+        kit:
+          - composer
+          - composer-normalize
+          - github-auth
+          - go
+          - mise-config
+          - php
+          - rails
+          - setup-scripts
+          - zizmor
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
-
-      - id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/sandbox-templates
-          tags: |
-            type=raw,value=shell
-
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      - name: Create GitHub App Token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: app-token
-        with:
-          client-id: ${{ vars.TASTENDRUCK_CLIENT_ID }}
-          private-key: ${{ secrets.TASTENDRUCK_PRIVATE_KEY }}
-          # Critical: Minimal permissions. This token is used in docker build secrets
-          permission-contents: read
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: ./shell
-          platforms: linux/arm64
-          push: true
-          sbom: true
-          provenance: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
-          secrets: |
-            GITHUB_TOKEN=${{ steps.app-token.outputs.token }}
-
-  build:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04-arm
-    needs:
-      - test
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
-
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ./shell
-          platforms: linux/arm64
           push: false
-          secrets: |
-            GITHUB_TOKEN=${{ github.token }}
+          context: ./${{ matrix.kit }}
+          file: ./${{ matrix.kit }}/${{ matrix.kit }}.yaml
+          tags: tt-sbx-kits/${{ matrix.kit }}:dev
+          outputs: type=oci,dest=${{ runner.temp }}/${{ matrix.kit }},tar=false
+
+      - uses: docker/sandbox-kit-spec/actions/setup-tck@7c8b7cd53acc7271184b5c66ab0acb9613df56c7 # v3.0.0-m.14
+        with:
+          version: v3.0.0-m.14
+          sha256: 9767495b7e72753c740d74ec287d3a22ca0cb9ca0d7024e651325c2d5e0456ab
+
+      - run: kit-tck inspect -layout "${LAYOUT}" "${TAG}"
+        env:
+          LAYOUT: ${{ runner.temp }}/${{ matrix.kit }}
+          TAG: dev
+
+      - run: kit-tck validate -layout "${LAYOUT}" "${TAG}"
+        env:
+          LAYOUT: ${{ runner.temp }}/${{ matrix.kit }}
+          TAG: dev

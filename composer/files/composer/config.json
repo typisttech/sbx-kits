@@ -1,0 +1,6 @@
+{
+    "config": {
+        "notify-on-install": false,
+        "store-auths": false
+    }
+}

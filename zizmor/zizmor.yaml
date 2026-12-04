@@ -1,0 +1,39 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Zizmor
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "1.33.1"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Zizmor release to install
+    buildArg: ZIZMOR_VERSION
+
+provides: ["zizmor@${{ kit.args.version }}"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow:
+          - api.github.com
+          - github.com
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## Zizmor
+
+        Zizmor ${{ kit.args.version }} is installed and on `PATH`.
+
+        Run `zizmor --persona=pedantic --strict-collection .` to analyze
+        GitHub Actions and Dependabot config files in the working directory.
+
+        Global config file is set via `ZIZMOR_CONFIG`.
+        Don't edit the global config file.
+        Don't create a config file inside projects.

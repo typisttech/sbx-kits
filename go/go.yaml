@@ -1,0 +1,81 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Go
+licenses:
+  - BSD-3-Clause
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "1.27.4"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Go release to install
+    buildArg: GO_VERSION
+
+  govulncheck_version:
+    default: "1.10.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: govulncheck release to install
+    buildArg: GOVULNCHECK_VERSION
+
+provides:
+  - "go@${{ kit.args.version }}"
+  - "govulncheck@${{ kit.args.govulncheck_version }}"
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow:
+          - proxy.golang.org
+          - sum.golang.org
+          - storage.googleapis.com
+          - vuln.go.dev
+        deny:
+          - telemetry.go.dev
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: go telemetry off
+          user: "1000"
+          env: [GOPATH]
+          description: Disable Go telemetry
+
+      files:
+        - path: /home/agent/.config/go/env
+          overwrite: false
+          content: |
+            GOPROXY=https://proxy.golang.org
+            GOTOOLCHAIN=local
+          description: Default Go settings for the agent
+
+        - path: /home/agent/.setup-scripts.d/80-go.sh
+          overwrite: true
+          mode: "0555"
+          content: |
+            cd "$WORKSPACE_DIR"
+            [ -f go.mod ] || exit 0
+            go mod download
+          description: Download the workspace's Go modules
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## Go
+
+        Go ${{ kit.args.version }} is installed at `/usr/local/go` and on `PATH`.
+
+        Modules come from `proxy.golang.org` only: `GOPROXY` has no `direct`
+        fallback, so a module that isn't on the proxy fails to download
+        instead of being fetched from its Git host.
+
+        `GOTOOLCHAIN` is `local`, so Go never downloads a different toolchain.
+
+        Don't raise the `go` line in `go.mod` above ${{ kit.args.version }}.
+
+        `GOPATH` is `/opt/go`.
