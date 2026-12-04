@@ -1,0 +1,66 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Mise configuration
+
+kind: mixin
+
+version: 0.0.1
+
+requires: [mise]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow: &allow
+          - mise-versions.jdx.dev
+          - tuf-repo-cdn.sigstore.dev
+        deny: &deny
+          - hosts: [mise-versions.jdx.dev]
+            methods: [ANY]
+            paths: [/t]
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            touch /etc/profile.d/mise-env-tt.sh
+            cat > /etc/profile.d/mise-env-tt.sh <<'EOF'
+            export MISE_USE_VERSIONS_HOST=true
+            EOF
+            chmod 0644 /etc/profile.d/mise-env-tt.sh
+
+            touch /etc/sandbox-persistent.sh
+            if ! grep -qxF '. /etc/profile.d/mise-env-tt.sh' /etc/sandbox-persistent.sh; then
+              printf '\n. /etc/profile.d/mise-env-tt.sh\n' >> /etc/sandbox-persistent.sh
+            fi
+          user: "0"
+          description: Set mise environment variables
+
+        - command: |
+            set -euo pipefail
+            mise settings set github.credential_command='gh auth token'
+            mise settings set yes=true
+            mise settings set use_versions_host_track=false
+            mise settings set minimum_release_age=3d
+          user: "1000"
+          description: Set mise settings
+
+      files:
+        - path: /home/agent/.setup-scripts.d/70-mise-install.sh
+          overwrite: true
+          mode: "0555"
+          content: |
+            cd "$WORKSPACE_DIR"
+            [ -f mise.toml ] || exit 0
+            mise install --include-task-tools --include-lazy
+          description: Install the workspace's tools via mise
+
+        - path: /home/agent/.setup-scripts.d/90-mise-cache.sh
+          overwrite: true
+          mode: "0555"
+          content: |
+            mise cache clear
+          description: Install the workspace's tools via mise

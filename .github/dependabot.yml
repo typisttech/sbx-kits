@@ -2,11 +2,17 @@ version: 2
 
 updates:
   - package-ecosystem: docker
-    directory: /shell
+    directories:
+      - /e2e/scripts/
+      - /go
+      - /composer
+      - /php
+      - /zizmor
     schedule:
       interval: daily
-    cooldown:
-      default-days: 3
+    groups:
+      docker-dependencies:
+        group-by: dependency-name
 
   - package-ecosystem: github-actions
     directory: /
@@ -15,8 +21,12 @@ updates:
     cooldown:
       default-days: 3
       exclude:
-        - "typisttech/*"
+        - typisttech/*
     groups:
-      typisttech:
+      typisttech-dot-github:
         patterns:
-          - "typisttech/*"
+          - typisttech/.github/**/*
+      github-actions-dependencies:
+        group-by: dependency-name
+        exclude-patterns:
+          - typisttech/.github/**/*

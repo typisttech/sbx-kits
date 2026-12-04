@@ -1,0 +1,110 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: composer
+description: Install Composer
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "2.11.3"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Composer release to install
+    buildArg: COMPOSER_VERSION
+
+  composer_fund:
+    default: "0"
+    enum: ["0", "1"]
+    description: Whether to display funding notices when installing
+    buildArg: COMPOSER_FUND
+
+  composer_memory_limit:
+    default: "-1"
+    description: PHP's memory_limit. -1 means unlimited
+    buildArg: COMPOSER_MEMORY_LIMIT
+
+  composer_no_interaction:
+    default: "1"
+    enum: ["0", "1"]
+    description: Whether to suppress interactive question
+    buildArg: COMPOSER_NO_INTERACTION
+
+provides: ["composer@${{ kit.args.version }}"]
+
+requires: [php]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      install:
+        allow:
+          - api.github.com
+          - getcomposer.org
+          - packagist.org
+          - repo.packagist.org
+        deny: &deny
+          - hosts: [packagist.org]
+            methods: [ANY]
+            paths: [/downloads/]
+      runtime:
+        allow:
+          - packagist.org
+          - repo.packagist.org
+        deny: *deny
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            composer global config github-oauth.github.com "${GH_TOKEN}"
+          user: "1000"
+          env: [GH_TOKEN, COMPOSER_HOME]
+          description: Set up GitHub OAuth access for Composer
+
+        - command: |
+            set -euo pipefail
+
+            _diagnose=$(composer diagnose || true)
+
+            printf '%s' "${_diagnose}"
+
+            printf '%s' "${_diagnose}" | tr -s '[:space:]' ' ' | grep -Fq \
+              'Tags Public Key Fingerprint: 57815BA2 7E54DC31 7ECC7CC5 573090D0 87719BA6 8F3BB723 4E5D42D0 84A14642'
+
+            printf '%s' "${_diagnose}" | tr -s '[:space:]' ' ' | grep -Fq \
+              'Dev Public Key Fingerprint: 4AC45767 E5EC2265 2F0C1167 CBBB8A2B 0C708369 153E328C AD90147D AFE50952'
+
+            printf '%s' "${_diagnose}" | grep -Fq \
+              'github.com oauth access: OK'
+
+            unset _diagnose
+          user: "1000"
+          env: [COMPOSER_HOME]
+          description: Diagnose Composer
+
+      files:
+        - path: /home/agent/.setup-scripts.d/80-composer-install.sh
+          overwrite: true
+          mode: "0555"
+          content: |
+            cd "$WORKSPACE_DIR"
+            [ -f composer.json ] || exit 0
+            composer install
+          description: Install the workspace's Composer dependencies
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## Composer
+
+        Composer ${{ kit.args.version }} is installed at `/usr/local/bin/composer` and on `PATH`.
+
+        `COMPOSER_HOME` is `/opt/composer`.
+
+        Composer is authenticated to GitHub. Authentication is proxy-managed. The token is set to
+        a sentinel and the real credential is injected on requests to GitHub.
+
+        Never write any credential into `auth.json` in plain text. Use the the sandbox proxy instead.

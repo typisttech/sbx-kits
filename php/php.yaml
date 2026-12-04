@@ -1,0 +1,73 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: php
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "8.6"
+    pattern: '^[0-9]+\.[0-9]+$'
+    description: PHP release to install
+    buildArg: PHP_VERSION
+
+provides: ["php@${{ kit.args.version }}"]
+
+requires: [deb/apt]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      install:
+        allow:
+          # apt
+          - deb.debian.org
+          - dhi.io
+          - packages.sury.org
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -euo pipefail
+
+            . /etc/os-release
+
+            cat > /etc/apt/sources.list.d/php.list <<EOF
+            deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ "${VERSION_CODENAME}" main
+            EOF
+            chmod 0644 /etc/apt/sources.list.d/php.list
+          user: "0"
+          description: Install packages.sury.org/php apt list
+
+        - command: |
+            set -euo pipefail
+
+            apt-get update
+            apt-get install --yes --no-install-recommends \
+              php${{ kit.args.version }}-bcmath \
+              php${{ kit.args.version }}-cli \
+              php${{ kit.args.version }}-curl \
+              php${{ kit.args.version }}-dev \
+              php${{ kit.args.version }}-intl \
+              php${{ kit.args.version }}-mbstring \
+              php${{ kit.args.version }}-xml \
+              php${{ kit.args.version }}-xmlrpc \
+              php${{ kit.args.version }}-zip
+            rm -rf /var/lib/apt/lists/*
+
+            php --version | grep -Fq "PHP ${{ kit.args.version }}"
+          user: "0"
+          description: Install PHP via apt
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## PHP
+
+        PHP ${{ kit.args.version }} is installed and on `PATH`.
+
+        Don't raise the minimum PHP requirement `composer.json` above ${{ kit.args.version }}.
