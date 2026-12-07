@@ -2,14 +2,11 @@ schemaVersion: "1"
 name: testing
 agent: shell
 
-workspace: /Users/work/Developer/Code/php-matrix
-
 kits:
   - source: dhi.io/shell:latest
 
   # Go
   - source: ./go
-  - source: ./govulncheck
 
   # PHP
   - source: ./php
