@@ -14,9 +14,11 @@ RUN set -eux; \
       arm64) target=aarch64 ;; \
       *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
-    mkdir -p /out/usr/local/bin; \
+    mkdir -p /tmp/zizmor/bin; \
     curl -fsSL "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-${target}-unknown-linux-gnu.tar.gz" \
-        | tar -xz -C /out/usr/local/bin; \
+        | tar -xz -C /tmp/zizmor/bin; \
+    mkdir -p /out/zizmor/bin; \
+    mv /tmp/zizmor/bin/zizmor /out/usr/local/bin/zizmor;\
     /out/usr/local/bin/zizmor --version | grep -Fq "zizmor ${ZIZMOR_VERSION}"
 
 RUN set -eux; \
