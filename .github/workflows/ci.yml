@@ -32,6 +32,7 @@ jobs:
           - mise-config
           - php
           - rails
+          - rtk
           - setup-scripts
           - zizmor
     steps:
