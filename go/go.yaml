@@ -41,6 +41,16 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
+        - command: |
+            set -euo pipefail
+
+            apt-get update
+            apt-get install --yes --no-install-recommends \
+              build-essential
+            rm -rf /var/lib/apt/lists/*
+          user: "0"
+          description: Install build-essential via apt
+
         - command: go telemetry off
           user: "1000"
           env: [GOPATH]
