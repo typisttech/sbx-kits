@@ -17,7 +17,7 @@ RUN set -eux; \
     mkdir -p /tmp/zizmor/bin; \
     curl -fsSL "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-${target}-unknown-linux-gnu.tar.gz" \
         | tar -xz -C /tmp/zizmor/bin; \
-    mkdir -p /out/zizmor/bin; \
+    mkdir -p /out/usr/local/bin; \
     mv /tmp/zizmor/bin/zizmor /out/usr/local/bin/zizmor;\
     /out/usr/local/bin/zizmor --version | grep -Fq "zizmor ${ZIZMOR_VERSION}"
 
