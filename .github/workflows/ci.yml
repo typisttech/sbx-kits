@@ -27,6 +27,7 @@ jobs:
         kit:
           - composer
           - composer-normalize
+          - git-config
           - github-auth
           - go
           - mise-config

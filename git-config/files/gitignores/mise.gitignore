@@ -1,0 +1,19 @@
+# Taken from https://github.com/github/gitignore/blob/34e7fdd2349595fbbdfa2fb4958a1bd2fb0d9303/Global/mise.gitignore
+
+# https://mise.jdx.dev/configuration.html
+# https://mise.jdx.dev/configuration/environments.html
+.mise.*.local.toml
+.mise.local.toml
+mise.*.local.toml
+mise.local.toml
+**/.mise/*.local.toml
+**/mise/*.local.toml
+**/mise/conf.d/*.local.toml
+
+# https://mise.jdx.dev/dev-tools/mise-lock.html#local-lockfiles
+# https://mise.jdx.dev/dev-tools/mise-lock.html#environment-specific-lockfiles
+mise.local.lock
+mise.*.local.lock
+
+# https://mise.jdx.dev/configuration.html#tool-versions
+#.tool-versions
