@@ -1,0 +1,27 @@
+########################
+### Custom additions ###
+########################
+
+### JetBrains IDEs ###
+.idea/
+
+### VisualStudioCode ###
+.vscode/
+
+### 1Password ###
+.op/
+
+### SVN ###
+.svn/
+
+### Docker Sandboxes ###
+.sbx/
+
+### GitHub Copilot ###
+.github/copilot/settings.local.json
+
+### Codex ###
+AGENTS.override.md
+
+### Claude ###
+CLAUDE.local.md

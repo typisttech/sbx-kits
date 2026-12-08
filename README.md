@@ -23,6 +23,7 @@ sbx diagnose
 cd ~/Developer/Code
 sbx env run --debug --detach --force
 sbx env exec bash -lc 'cd xxx && setup-scripts'
+sbx env exec -it -- bash
 
 KIT=go
 LAYOUT="$(mktemp -d)/tt-sbx-kit-${KIT}"

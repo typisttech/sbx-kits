@@ -1,0 +1,25 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Git config
+
+kind: mixin
+
+version: "0.0.1"
+
+requires:
+  - git
+  - coreutils # For cat
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: git config --system core.pager cat
+          user: "0"
+          description: Configurate system git pager
+
+      startup:
+        - command: git config --global core.excludesfile /opt/git/ignore
+          user: "1000"
+          description: Override global git ignore
