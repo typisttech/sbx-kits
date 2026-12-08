@@ -1,10 +1,28 @@
 # sbx kits
 
 ```bash
+sbx reset --force
+
 sbx policy init balanced
 
-sbx env rm -f && sbx --no-input policy reset --force && sbx policy init deny-all && sbx env run -f -D --detach && sbx env exec bash -lc 'setup-scripts'
+sbx settings set diagnostics.autoUpload no
+sbx settings set model.server.enabled false
+sbx settings set platform.images.useDHI true
+sbx settings set telemetry.disabled true
+sbx settings set feature.ssh true
 
+sbx login
+sbx secret set openai --oauth
+
+sbx setup ssh remove
+ssh setup ssh
+
+sbx daemon restart
+sbx diagnose
+
+cd ~/Developer/Code
+sbx env run --debug --detach --force
+sbx env exec bash -lc 'cd xxx && setup-scripts'
 
 KIT=go
 LAYOUT="$(mktemp -d)/tt-sbx-kit-${KIT}"
