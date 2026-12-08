@@ -21,49 +21,55 @@ args:
 
 provides: ["rtk@${{ kit.args.version }}"]
 
+requires: ["codex"]
+
 capabilities:
-    - type: com.docker.sandbox/host-mount@1
-      config:
-        mode: "0700"
-        path: /home/agent/rtk-history
+  - type: com.docker.sandbox/host-mount@1
+    config:
+      mode: "0700"
+      path: /home/agent/rtk-history
 
-    - type: com.docker.sandbox/lifecycle@1
-      config:
-        install:
-            - command: |
-                set -eu
-                case "${SANDBOX_NAME:-}" in
-                  "" | . | .. | */*)
-                    printf 'SANDBOX_NAME must be one path segment, got: "%s"\n' "${SANDBOX_NAME:-}" >&2
-                    exit 1
-                    ;;
-                esac
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eux
+            case "${SANDBOX_NAME:-}" in
+              "" | . | .. | */*)
+                printf 'SANDBOX_NAME must be one path segment, got: "%s"\n' "${SANDBOX_NAME:-}" >&2
+                exit 1
+                ;;
+            esac
 
-                state="/home/agent/.local/share"
-                history="/home/agent/rtk-history/${SANDBOX_NAME}"
+            state="/home/agent/.local/share"
+            history="/home/agent/rtk-history/${SANDBOX_NAME}"
 
-                mkdir -p "${state}"
+            mkdir -p "${state}"
 
-                link="${state}/rtk"
-                target="${history}/rtk"
-                mkdir -p "${target}"
-                if [ -L "${link}" ]; then
-                  if [ "$(readlink "${link}")" != "${target}" ]; then
-                    printf 'Refusing to replace unexpected symlink: %s\n' "${link}" >&2
-                    exit 1
-                  fi
-                  continue
-                fi
+            link="${state}/rtk"
+            target="${history}/rtk"
+            mkdir -p "${target}"
+            if [ -L "${link}" ]; then
+              if [ "$(readlink "${link}")" != "${target}" ]; then
+                printf 'Refusing to replace unexpected symlink: %s\n' "${link}" >&2
+                exit 1
+              fi
+              continue
+            fi
 
-                # rmdir preserves existing state and refuses mounted volumes.
-                if [ -e "${link}" ]; then
-                  if ! rmdir "${link}"; then
-                    printf 'Cannot replace %s; move existing state to the host directory first.\n' "${link}" >&2
-                    exit 1
-                  fi
-                fi
-                ln -s "${target}" "${link}"
-              description: Link rtk state to this sandbox's host-shared directory
-              env:
-                - SANDBOX_NAME
-              user: agent
+            # rmdir preserves existing state and refuses mounted volumes.
+            if [ -e "${link}" ]; then
+              if ! rmdir "${link}"; then
+                printf 'Cannot replace %s; move existing state to the host directory first.\n' "${link}" >&2
+                exit 1
+              fi
+            fi
+            ln -s "${target}" "${link}"
+          env:
+            - SANDBOX_NAME
+          user: "1000"
+          description: Link rtk state to this sandbox's host-shared directory
+
+        - command: rtk init --global --codex
+          user: "1000"
+          description: Initialize rtk instructions for codex
