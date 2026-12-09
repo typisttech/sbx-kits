@@ -34,7 +34,7 @@ jobs:
           - php
           - rails
           - rtk
-          - setup-scripts
+          - setup
           - zizmor
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,3 +65,12 @@ jobs:
         env:
           LAYOUT: ${{ runner.temp }}/${{ matrix.kit }}
           TAG: dev
+
+  wait-for-all-test:
+    if: cancelled() || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'failure')
+    needs:
+      - test
+    runs-on: ubuntu-slim
+    steps:
+      - name: Assert no required jobs were cancelled or failed
+        run: exit 1

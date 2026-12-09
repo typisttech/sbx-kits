@@ -21,8 +21,9 @@ sbx daemon restart
 sbx diagnose
 
 cd ~/Developer/Code
-sbx env run --debug --detach --force
-sbx env exec bash -lc 'cd xxx && setup-scripts'
+sbx env run --detach --force
+sbx env exec -- bash -lc runsetup
+sbx env exec -w $(pwd)/wpsecadv -- bash -lc runsetup
 sbx env exec -it -- bash
 
 KIT=go

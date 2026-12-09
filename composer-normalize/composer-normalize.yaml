@@ -25,12 +25,11 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       files:
-        - path: /home/agent/.setup-scripts.d/30-composer-normalize.sh
+        - path: /home/agent/.config/setup.d/30-composer-normalize.sh
           overwrite: true
           mode: "0555"
           content: |
             cd ~
-
             composer global config allow-plugins.ergebnis/composer-normalize true
             composer global require --no-audit "ergebnis/composer-normalize:${{ kit.args.version }}"
             (composer normalize 2>/dev/null || true) | grep -Fq "ergebnis/composer-normalize ${{ kit.args.version }}"

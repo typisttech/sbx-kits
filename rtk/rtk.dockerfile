@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 FROM dhi.io/debian-base:trixie-dev AS build
 
-ENV RTK_INSTALL_DIR="/tmp/rtk/bin"
-ARG RTK_VERSION
-ARG RTK_INSTALL_SH_REF
-
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
+
+ENV RTK_INSTALL_DIR="/tmp/rtk/bin"
+ARG RTK_VERSION
+ARG RTK_INSTALL_SH_REF
 
 RUN set -eux; \
     curl -fsSL "https://raw.githubusercontent.com/rtk-ai/rtk/${RTK_INSTALL_SH_REF}/install.sh" \

@@ -3,10 +3,11 @@ version: 2
 updates:
   - package-ecosystem: docker
     directories:
-      - /e2e/scripts/
-      - /go
       - /composer
+      - /git-config
+      - /go
       - /php
+      - /rtk
       - /zizmor
     schedule:
       interval: daily

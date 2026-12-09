@@ -42,7 +42,7 @@ capabilities:
     config:
       install:
         - command: |
-            set -euo pipefail
+            set -eux
 
             apt-get update
             apt-get install --yes --no-install-recommends \
@@ -64,11 +64,11 @@ capabilities:
             GOTOOLCHAIN=local
           description: Default Go settings for the agent
 
-        - path: /home/agent/.setup-scripts.d/80-go.sh
+        - path: /home/agent/.config/setup.d/80-go.sh
           overwrite: true
           mode: "0555"
           content: |
-            cd "$WORKSPACE_DIR"
+            cd "${setup_target}"
             [ -f go.mod ] || exit 0
             go mod download
           description: Download the workspace's Go modules

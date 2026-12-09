@@ -34,7 +34,10 @@ args:
 
 provides: ["composer@${{ kit.args.version }}"]
 
-requires: [php]
+requires:
+  - php
+  - deb/coreutils # For tr
+  - deb/grep
 
 capabilities:
   - type: com.docker.sandbox/network-policy@2
@@ -58,14 +61,13 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: |
-            composer global config github-oauth.github.com "${GH_TOKEN}"
+        - command: composer global config github-oauth.github.com "${GH_TOKEN}"
           user: "1000"
           env: [GH_TOKEN, COMPOSER_HOME]
           description: Set up GitHub OAuth access for Composer
 
         - command: |
-            set -euo pipefail
+            set -euxo pipefail
 
             _diagnose=$(composer diagnose || true)
 
@@ -86,11 +88,11 @@ capabilities:
           description: Diagnose Composer
 
       files:
-        - path: /home/agent/.setup-scripts.d/80-composer-install.sh
+        - path: /home/agent/.config/setup.d/80-composer-install.sh
           overwrite: true
           mode: "0555"
           content: |
-            cd "$WORKSPACE_DIR"
+            cd "${setup_target}"
             [ -f composer.json ] || exit 0
             composer install
           description: Install the workspace's Composer dependencies
