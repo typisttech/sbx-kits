@@ -1,7 +1,7 @@
 # syntax=docker/sandbox-kit:3
 # yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
 schemaVersion: "3"
-displayName: Setup scripts
+displayName: Setup helpers
 
 kind: mixin
 
@@ -11,14 +11,16 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       files:
-        - path: /home/agent/.local/bin/setup-scripts
+        - path: /home/agent/.local/bin/runsetup
           overwrite: true
           mode: "0555"
           content: |
             set -euo pipefail
 
-            if [ -d /home/agent/.setup-scripts.d ]; then
-              for _f in /home/agent/.setup-scripts.d/*.sh; do
+            setup_target=$(pwd)
+
+            if [ -d /home/agent/.config/setup.d ]; then
+              for _f in /home/agent/.config/setup.d/*.sh; do
                 [ -r "$_f" ] && (
                   set -x
                   . "$_f"
@@ -26,4 +28,5 @@ capabilities:
               done
               unset _f
             fi
+            unset setup_target
           description: Install setup-scripts to PATH

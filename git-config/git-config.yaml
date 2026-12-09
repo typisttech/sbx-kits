@@ -8,8 +8,8 @@ kind: mixin
 version: "0.0.1"
 
 requires:
-  - git
-  - coreutils # For cat
+  - deb/git
+  - deb/coreutils # For cat
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1

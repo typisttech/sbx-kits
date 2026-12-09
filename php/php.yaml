@@ -16,7 +16,10 @@ args:
 
 provides: ["php@${{ kit.args.version }}"]
 
-requires: [deb/apt]
+requires:
+  - deb/apt
+  - deb/coreutils # For cat
+  - deb/grep
 
 capabilities:
   - type: com.docker.sandbox/network-policy@2
@@ -32,7 +35,7 @@ capabilities:
     config:
       install:
         - command: |
-            set -euo pipefail
+            set -eux
 
             . /etc/os-release
 
@@ -44,7 +47,7 @@ capabilities:
           description: Install packages.sury.org/php apt list
 
         - command: |
-            set -euo pipefail
+            set -euxo pipefail
 
             apt-get update
             apt-get install --yes --no-install-recommends \

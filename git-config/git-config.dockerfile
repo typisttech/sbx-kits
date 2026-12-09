@@ -11,7 +11,7 @@ RUN set -eux; \
         custom.gitignore \
     ); \
     output="/out/opt/git/ignore"; \
-    mkdir -p "$(dirname "${output}")"; \
+    mkdir -p /out/opt/git; \
     : > "${output}"; \
     for f in "${files[@]}"; do \
         file="/src/gitignores/${f}"; \

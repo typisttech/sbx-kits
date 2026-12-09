@@ -7,16 +7,19 @@ kind: mixin
 
 version: 0.0.1
 
-requires: [mise]
+requires:
+  - mise
+  - deb/coreutils # For cat
+  - deb/grep
 
 capabilities:
   - type: com.docker.sandbox/network-policy@2
     config:
       runtime:
-        allow: &allow
+        allow:
           - mise-versions.jdx.dev
           - tuf-repo-cdn.sigstore.dev
-        deny: &deny
+        deny:
           - hosts: [mise-versions.jdx.dev]
             methods: [ANY]
             paths: [/t]
@@ -25,7 +28,7 @@ capabilities:
     config:
       install:
         - command: |
-            set -eu
+            set -eux
             touch /etc/profile.d/mise-env-tt.sh
             cat > /etc/profile.d/mise-env-tt.sh <<'EOF'
             export MISE_USE_VERSIONS_HOST=true
@@ -40,7 +43,7 @@ capabilities:
           description: Set mise environment variables
 
         - command: |
-            set -euo pipefail
+            set -eux
             mise settings set github.credential_command='gh auth token'
             mise settings set yes=true
             mise settings set use_versions_host_track=false
@@ -49,16 +52,16 @@ capabilities:
           description: Set mise settings
 
       files:
-        - path: /home/agent/.setup-scripts.d/70-mise-install.sh
+        - path: /home/agent/.config/setup.d/70-mise-install.sh
           overwrite: true
           mode: "0555"
           content: |
-            cd "$WORKSPACE_DIR"
+            cd "${setup_target}"
             [ -f mise.toml ] || exit 0
             mise install --include-task-tools --include-lazy
           description: Install the workspace's tools via mise
 
-        - path: /home/agent/.setup-scripts.d/90-mise-cache.sh
+        - path: /home/agent/.config/setup.d/90-mise-cache.sh
           overwrite: true
           mode: "0555"
           content: |

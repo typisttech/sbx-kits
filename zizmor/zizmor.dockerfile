@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 FROM dhi.io/debian-base:trixie-dev AS build
 
-ARG ZIZMOR_VERSION
-ARG TARGETARCH
-
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
+
+ARG TARGETARCH
+ARG ZIZMOR_VERSION
 
 RUN set -eux; \
     case "${TARGETARCH}" in \

@@ -31,7 +31,7 @@ capabilities:
     config:
       install:
         - command: |
-            set -euo pipefail
+            set -eux
             apt-get update
             apt-get install --yes --no-install-recommends \
               build-essential \
@@ -45,18 +45,18 @@ capabilities:
           description: Install Rails prerequisites via apt
 
         - command: |
-            set -euo pipefail
+            set -eux
             mise settings add minimum_release_age_excludes ruby
             mise settings set ruby.compile=false
           user: "1000"
           description: Set mise settings for Ruby
 
       files:
-        - path: /home/agent/.setup-scripts.d/80-rails.sh
+        - path: /home/agent/.config/setup.d/80-rails.sh
           overwrite: true
           mode: "0555"
           content: |
-            cd "$WORKSPACE_DIR"
+            cd "${setup_target}"
             [ -f bin/setup ] || exit 0
             bin/setup --skip-server
           description: Setup the workspace's Ruby on Rails enviroment

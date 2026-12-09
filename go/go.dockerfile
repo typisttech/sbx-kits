@@ -1,13 +1,12 @@
 # syntax=docker/dockerfile:1
 FROM dhi.io/debian-base:trixie-dev AS build
 
-ARG GO_VERSION
-ARG GOVULNCHECK_VERSION
-ARG TARGETARCH
-
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
+
+ARG GO_VERSION
+ARG TARGETARCH
 
 # Unpack the official release under /out, then check the binary reports the
 # version this kit claims to provide. A wrong pin fails the build.
@@ -18,6 +17,8 @@ RUN set -eux; \
     /out/usr/local/go/bin/go version | grep -Fq "go${GO_VERSION} "
 
 ENV GOPATH="/go"
+
+ARG GOVULNCHECK_VERSION
 
 RUN set -eux; \
     /out/usr/local/go/bin/go install golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}; \
