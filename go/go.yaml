@@ -11,7 +11,7 @@ version: "${{ kit.args.version }}"
 
 args:
   version:
-    default: "1.27.4"
+    default: "1.27.5"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: Go release to install
     buildArg: GO_VERSION
