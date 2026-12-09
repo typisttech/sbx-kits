@@ -29,6 +29,11 @@ provides:
 capabilities:
   - type: com.docker.sandbox/network-policy@2
     config:
+      install:
+        allow:
+          # apt
+          - deb.debian.org
+          - dhi.io
       runtime:
         allow:
           - proxy.golang.org

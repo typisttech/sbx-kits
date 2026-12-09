@@ -20,6 +20,8 @@ ssh setup ssh
 sbx daemon restart
 sbx diagnose
 
+sbx skills add vercel-labs/agent-browser --skill agent-browser
+
 cd ~/Developer/Code
 sbx env run --detach --force
 sbx env exec -- bash -lc runsetup
