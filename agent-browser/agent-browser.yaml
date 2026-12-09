@@ -1,0 +1,59 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: agent-browser
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "0.45.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: agent-browser release to install
+    buildArg: AGENT_BROWSER_VERSION
+
+provides: ["agent-browser@${{ kit.args.version }}"]
+
+requires:
+  - deb/apt
+  - deb/coreutils # For base64
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      install:
+        allow:
+          # apt
+          - deb.debian.org
+          - dhi.io
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eux
+
+            apt-get update
+            apt-get install --yes --no-install-recommends \
+              chromium \
+              libnss3-tools
+            rm -rf /var/lib/apt/lists/*
+          user: "0"
+          description: Install agent-browser dependencies via apt
+
+      startup:
+        - command: printf '%s' "${PROXY_CA_CERT_B64}" | base64 -d > /opt/agent-browser/sbx-proxy-ca.crt
+          user: "0"
+          env: [PROXY_CA_CERT_B64]
+          description: Write sbx-proxy-ca.crt for agent-browser
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## agent-browser
+
+        agent-browser ${{ kit.args.version }} and `chromium` are installed and on `PATH`.
+
+        Never install via `npm`.

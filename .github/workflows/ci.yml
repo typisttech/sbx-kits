@@ -25,6 +25,7 @@ jobs:
     strategy:
       matrix:
         kit:
+          - agent-browser
           - composer
           - composer-normalize
           - git-config

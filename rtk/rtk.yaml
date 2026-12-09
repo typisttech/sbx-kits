@@ -34,6 +34,7 @@ capabilities:
       install:
         - command: |
             set -eux
+
             case "${SANDBOX_NAME:-}" in
               "" | . | .. | */*)
                 printf 'SANDBOX_NAME must be one path segment, got: "%s"\n' "${SANDBOX_NAME:-}" >&2
@@ -65,9 +66,9 @@ capabilities:
               fi
             fi
             ln -s "${target}" "${link}"
+          user: "1000"
           env:
             - SANDBOX_NAME
-          user: "1000"
           description: Link rtk state to this sandbox's host-shared directory
 
         - command: rtk init --global --codex

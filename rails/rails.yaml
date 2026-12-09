@@ -32,6 +32,7 @@ capabilities:
       install:
         - command: |
             set -eux
+
             apt-get update
             apt-get install --yes --no-install-recommends \
               build-essential \
@@ -46,6 +47,7 @@ capabilities:
 
         - command: |
             set -eux
+
             mise settings add minimum_release_age_excludes ruby
             mise settings set ruby.compile=false
           user: "1000"

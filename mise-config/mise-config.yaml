@@ -29,6 +29,7 @@ capabilities:
       install:
         - command: |
             set -eux
+
             touch /etc/profile.d/mise-env-tt.sh
             cat > /etc/profile.d/mise-env-tt.sh <<'EOF'
             export MISE_USE_VERSIONS_HOST=true
@@ -44,6 +45,7 @@ capabilities:
 
         - command: |
             set -eux
+
             mise settings set github.credential_command='gh auth token'
             mise settings set yes=true
             mise settings set use_versions_host_track=false
