@@ -28,6 +28,8 @@ sbx skills add mattpocock/skills \
     --skill domain-modeling \
     --skill writing-for-agents \
     --skill handoff
+sbx skills add spf13/go-skills --skill go
+sbx skills add spf13/cli-style
 
 sbx diagnose
 
