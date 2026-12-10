@@ -1,12 +1,29 @@
 # syntax=docker/dockerfile:1
-ARG COMPOSER_VERSION
-FROM docker.io/composer/composer:${COMPOSER_VERSION}-bin AS bin
-
-FROM dhi.io/debian-base:trixie-dev AS build
+FROM dhi.io/php:8-alpine-dev AS build
 
 COPY  files/ /out
 
-COPY --from=bin /composer /out/usr/local/bin/composer
+ARG COMPOSER_VERSION
+
+RUN set -eux; \
+    mkdir -p /tmp/composer/bin; \
+    EXPECTED_CHECKSUM="$(php -r 'copy("https://composer.github.io/installer.sig", "php://stdout");')"; \
+    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"; \
+    ACTUAL_CHECKSUM="$(php -r "echo hash_file('sha384', 'composer-setup.php');")"; \
+    if [ "${EXPECTED_CHECKSUM}" != "${ACTUAL_CHECKSUM}" ]; then \
+        echo 'ERROR: Invalid installer checksum' >&2; \
+        rm -f composer-setup.php; \
+        exit 1; \
+    fi; \
+    php composer-setup.php \
+        --version "${COMPOSER_VERSION}" \
+        --install-dir /tmp/composer/bin \
+        --filename composer; \
+    rm -f composer-setup.php; \
+    chmod +x /tmp/composer/bin/composer; \
+    /tmp/composer/bin/composer --version | grep -Fq "Composer version ${COMPOSER_VERSION}"; \
+    mkdir -p /out/usr/local/bin; \
+    mv /tmp/composer/bin/composer /out/usr/local/bin/composer
 
 RUN set -eux; \
     chown -R 0:0 /out; \
