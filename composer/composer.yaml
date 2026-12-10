@@ -10,7 +10,7 @@ version: "${{ kit.args.version }}"
 
 args:
   version:
-    default: "2.11.3"
+    default: "2.11.4"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: Composer release to install
     buildArg: COMPOSER_VERSION
