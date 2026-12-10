@@ -20,16 +20,27 @@ ssh setup ssh
 sbx secret set openai --oauth
 sbx secret set github --ref 'op://Private/XXX/token' --refresh 24h
 
-sbx skills add vercel-labs/agent-browser --skill agent-browser
 sbx skills add mattpocock/skills \
-    --skill grill-me \
-    --skill grill-with-docs \
-    --skill grilling \
-    --skill domain-modeling \
-    --skill writing-for-agents \
-    --skill handoff
-sbx skills add spf13/go-skills --skill go
+--skill domain-modeling \
+--skill grill-me \
+--skill grill-with-docs \
+--skill grilling \
+--skill retro \
+--skill handoff \
+--skill wait-what \
+--skill writing-for-agents
+
+sbx skills add cursor/plugins \
+--skill correct \
+--skill in-your-own-words \
+--skill sharpen \
+--skill tdd \
+--skill technical-writing \
+--skill unslop
+
 sbx skills add spf13/cli-style
+sbx skills add spf13/go-skills --skill go
+sbx skills add vercel-labs/agent-browser --skill agent-browser
 
 sbx diagnose
 
