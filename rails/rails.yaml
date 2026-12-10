@@ -54,6 +54,32 @@ capabilities:
           description: Set mise settings for Ruby
 
       files:
+        - path: /home/agent/.config/gem/gemrc
+          overwrite: false
+          mode: "0644"
+          content: |
+            gem: --no-document
+          description: RubyGems configuration file
+
+        - path: /home/agent/.bundle/config
+          overwrite: false
+          mode: "0644"
+          content: |
+            ---
+            BUNDLE_AUTO_INSTALL: "true"
+          description: Bundler configuration file
+
+        - path: /home/agent/.bunfig.toml
+          overwrite: false
+          mode: "0644"
+          content: |
+            telemetry = false
+
+            [install]
+            minimumReleaseAge = 259200 # 3 days
+            ignoreScripts = true
+          description: Bun configuration file
+
         - path: /home/agent/.config/setup.d/80-rails.sh
           overwrite: true
           mode: "0555"
