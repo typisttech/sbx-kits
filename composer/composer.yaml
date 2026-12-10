@@ -80,6 +80,9 @@ capabilities:
               'Dev Public Key Fingerprint: 4AC45767 E5EC2265 2F0C1167 CBBB8A2B 0C708369 153E328C AD90147D AFE50952'
 
             printf '%s' "${_diagnose}" | grep -Fq \
+              'Composer version: ${{ kit.args.version }}'
+
+            printf '%s' "${_diagnose}" | grep -Fq \
               'github.com oauth access: OK'
 
             unset _diagnose
