@@ -2,6 +2,7 @@
 
 ```bash
 sbx reset --force
+sbx login
 
 sbx policy init balanced
 
@@ -11,18 +12,20 @@ sbx settings set platform.images.useDHI true
 sbx settings set telemetry.disabled true
 sbx settings set feature.ssh true
 
-sbx login
-sbx secret set openai --oauth
+sbx daemon restart
 
 sbx setup ssh remove
 ssh setup ssh
 
-sbx daemon restart
-sbx diagnose
+sbx secret set openai --oauth
+sbx secret set github --ref 'op://Private/XXX/token' --refresh 24h
 
 sbx skills add vercel-labs/agent-browser --skill agent-browser
 
+sbx diagnose
+
 cd ~/Developer/Code
+sbx env create --force
 sbx env run --detach --force
 sbx env exec -- bash -lc runsetup
 sbx env exec -w $(pwd)/wpsecadv -- bash -lc runsetup
