@@ -16,6 +16,7 @@ capabilities:
         - command: |
             set -eux
 
+            mkdir -p /home/agent/.codex
             touch /home/agent/.codex/config.toml
             cat >> /home/agent/.codex/config.toml << 'EOF'
 
@@ -42,6 +43,7 @@ capabilities:
         - command: |
             set -eux
 
+            mkdir -p /etc/codex
             touch /etc/codex/requirements.toml
             cat >> /etc/codex/requirements.toml << 'EOF'
 
