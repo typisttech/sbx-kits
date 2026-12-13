@@ -1,0 +1,7 @@
+FROM scratch
+
+ENV DISABLE_TELEMETRY="1" \
+    DO_NOT_TRACK="1" \
+    GH_TELEMETRY="false" \
+    SBX_NO_TELEMETRY="1" \
+    TELEMETRY_ENABLED="false"

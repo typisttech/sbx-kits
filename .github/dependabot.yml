@@ -9,6 +9,7 @@ updates:
       - /go
       - /php
       - /rtk
+      - /telemetry
       - /zizmor
     schedule:
       interval: daily
