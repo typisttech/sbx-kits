@@ -44,6 +44,7 @@ capabilities:
             # TODO: Remove after it is released.
             apt-get install --yes --no-install-recommends \
               chromium \
+              ffmpeg \
               libxcb-shm0 \
               libx11-xcb1 \
               libx11-6 \
