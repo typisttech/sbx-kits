@@ -1,20 +1,19 @@
 # sbx kits
 
 ```bash
-sbx reset --force
+sbx reset --force && \
 sbx login
 
 sbx policy init balanced
 
-sbx settings set diagnostics.autoUpload no
-sbx settings set model.server.enabled false
-sbx settings set platform.images.useDHI true
-sbx settings set telemetry.disabled true
-sbx settings set feature.ssh true
-
+sbx settings set diagnostics.autoUpload no && \
+sbx settings set model.server.enabled false && \
+sbx settings set platform.images.useDHI true && \
+sbx settings set telemetry.disabled true && \
+sbx settings set feature.ssh true && \
 sbx daemon restart
 
-sbx setup ssh remove
+sbx setup ssh remove && \
 ssh setup ssh
 
 sbx secret set openai --oauth
@@ -38,10 +37,11 @@ sbx skills add cursor/plugins \
 --skill technical-writing \
 --skill unslop
 
-sbx skills add spf13/cli-style
-sbx skills add spf13/go-skills --skill go
+sbx skills add spf13/cli-style && \
+sbx skills add spf13/go-skills --skill go && \
 sbx skills add vercel-labs/agent-browser --skill agent-browser
 
+sbx daemon restart && \
 sbx diagnose
 
 cd ~/Developer/Code
