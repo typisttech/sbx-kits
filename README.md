@@ -9,6 +9,8 @@ sbx policy init balanced
 sbx settings set diagnostics.autoUpload no && \
 sbx settings set model.server.enabled false && \
 sbx settings set platform.images.useDHI true && \
+sbx settings set clipboard.imagePaste true && \
+sbx settings set clipboard.textCopy true && \
 sbx settings set telemetry.disabled true && \
 sbx settings set feature.ssh true && \
 sbx daemon restart
