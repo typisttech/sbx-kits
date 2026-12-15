@@ -67,6 +67,7 @@ capabilities:
           content: |
             ---
             BUNDLE_AUTO_INSTALL: "true"
+            BUNDLE_IGNORE_FUNDING_REQUESTS: "true"
           description: Bundler configuration file
 
         - path: /home/agent/.bunfig.toml
