@@ -63,3 +63,25 @@ capabilities:
             EOF
           user: "0"
           description: Edit /etc/codex/requirements.toml
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      delivery: inline
+      content: |
+        ## Subagents
+
+        When spinning up subagents, use a cheaper model if fits.
+        For example, use `luna` for running tests, formatting, linting,
+        searching/fetching web; use `sol` for coding.
+
+        ## Skill Tool
+
+        When the user names a skill or an active skill calls for another skill,
+        explicitly invoke each skill through Codex's skill mechanism,
+        eg: `$<skill-name>`.
+
+        Codex has no `Skill` tool. When asked to use the `Skill` tool, explicitly
+        invoke skills via `$<skill-name>`.
+
+        Directly reading `SKILL.md` and read the `SKILL.md` file with shell commands
+        are not skill invoking. If Codex cannot invoke the skills, report limitation.
