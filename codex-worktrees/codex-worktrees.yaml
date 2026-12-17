@@ -1,0 +1,58 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Codex worktrees
+
+kind: mixin
+
+version: 0.0.1
+
+requires: [codex]
+
+capabilities:
+  - type: com.docker.sandbox/host-mount@1
+    config:
+      mode: "0700"
+      path: /home/agent/codex-worktrees
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eux
+
+            case "${SANDBOX_NAME:-}" in
+              "" | . | .. | */*)
+                printf 'SANDBOX_NAME must be one path segment, got: "%s"\n' "${SANDBOX_NAME:-}" >&2
+                exit 1
+                ;;
+            esac
+
+            state="/home/agent/.codex"
+            worktrees="/home/agent/codex-worktrees/${SANDBOX_NAME}"
+
+            mkdir -p "${state}"
+
+            link="${state}/worktrees"
+            target="${worktrees}/worktrees"
+            mkdir -p "${target}"
+            if [ -L "${link}" ]; then
+              if [ "$(readlink "${link}")" != "${target}" ]; then
+                printf 'Refusing to replace unexpected symlink: %s\n' "${link}" >&2
+                exit 1
+              fi
+              continue
+            fi
+
+            # rmdir preserves existing state and refuses mounted volumes.
+            if [ -e "${link}" ]; then
+              if ! rmdir "${link}"; then
+                printf 'Cannot replace %s; move existing state to the host directory first.\n' "${link}" >&2
+                exit 1
+              fi
+            fi
+            ln -s "${target}" "${link}"
+          user: "1000"
+          env:
+            - SANDBOX_NAME
+          description: Link Codex worktrees to this sandbox's host-shared directory
