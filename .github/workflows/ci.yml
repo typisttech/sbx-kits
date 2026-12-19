@@ -33,6 +33,7 @@ jobs:
           - git-config
           - github-auth
           - go
+          - misc
           - mise-config
           - php
           - rails
