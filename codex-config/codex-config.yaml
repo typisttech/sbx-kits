@@ -82,6 +82,3 @@ capabilities:
 
         Codex has no `Skill` tool. When asked to use the `Skill` tool, explicitly
         invoke skills via `$<skill-name>`.
-
-        Directly reading `SKILL.md` and read the `SKILL.md` file with shell commands
-        are not skill invoking. If Codex cannot invoke the skills, report limitation.
