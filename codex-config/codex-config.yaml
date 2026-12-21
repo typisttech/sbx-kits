@@ -15,7 +15,7 @@ capabilities:
       install:
         - command: usermod --shell /bin/bash agent
           user: "0"
-          description: Set the agent's login shell to Bash so Codex can expand brace lists
+          description: Set the agent's login shell to Bash
 
         - command: |
             set -eux
