@@ -13,6 +13,10 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
+        - command: usermod --shell /bin/bash agent
+          user: "0"
+          description: Set the agent's login shell to Bash so Codex can expand brace lists
+
         - command: |
             set -eux
 
