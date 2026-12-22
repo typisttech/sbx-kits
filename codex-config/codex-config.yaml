@@ -38,6 +38,25 @@ capabilities:
             trace_exporter = "none"
             log_user_prompt = false
 
+            [tui]
+            status_line = ["model-with-reasoning", "current-dir", "thread-name", "git-branch", "pull-request-number", "run-state", "context-remaining", "five-hour-limit", "total-input-tokens", "total-output-tokens", "thread-credits", "estimated-thread-cost", "task-progress", "project-name"]
+
+            [[skills.config]]
+            path = "/home/agent/.codex/skills/.system/skill-installer/SKILL.md"
+            enabled = false
+
+            [[skills.config]]
+            path = "/home/agent/.codex/skills/.system/openai-docs/SKILL.md"
+            enabled = false
+
+            [[skills.config]]
+            path = "/home/agent/.codex/skills/.system/imagegen/SKILL.md"
+            enabled = false
+
+            [[skills.config]]
+            path = "/home/agent/.codex/skills/.system/create-statusline/SKILL.md"
+            enabled = false
+
             # End of codex-config kit
 
             EOF
@@ -72,17 +91,8 @@ capabilities:
     config:
       delivery: inline
       content: |
-        ## Subagents
+        ## Subagent
 
-        When spinning up subagents, use a cheaper model if fits.
+        Use cheaper models for subagents if fit.
         For example, use `luna` for running tests, formatting, linting,
         searching/fetching web; use `sol` for coding.
-
-        ## Skill Tool
-
-        When the user names a skill or an active skill calls for another skill,
-        explicitly invoke each skill through Codex's skill mechanism,
-        eg: `$<skill-name>`.
-
-        Codex has no `Skill` tool. When asked to use the `Skill` tool, explicitly
-        invoke skills via `$<skill-name>`.

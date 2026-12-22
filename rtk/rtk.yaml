@@ -70,7 +70,3 @@ capabilities:
           env:
             - SANDBOX_NAME
           description: Link rtk state to this sandbox's host-shared directory
-
-        - command: rtk init --global --codex
-          user: "1000"
-          description: Initialize rtk instructions for codex

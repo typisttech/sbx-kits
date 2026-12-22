@@ -32,7 +32,7 @@ capabilities:
         Zizmor ${{ kit.args.version }} is installed and on `PATH`.
 
         Run `zizmor --persona=pedantic --strict-collection .` to analyze
-        GitHub Actions and Dependabot config files in the working directory.
+        GitHub Actions and Dependabot config files in working directory.
 
         Global config file is set via `ZIZMOR_CONFIG`.
         Don't edit the global config file.

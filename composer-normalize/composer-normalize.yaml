@@ -44,4 +44,4 @@ capabilities:
 
         Run `composer normalize` to normalize `composer.json` in working directory.
 
-        Do not require `ergebnis/composer-normalize`` inside projects.
+        Do not require `ergebnis/composer-normalize` inside projects.

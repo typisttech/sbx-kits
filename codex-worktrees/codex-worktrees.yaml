@@ -56,3 +56,11 @@ capabilities:
           env:
             - SANDBOX_NAME
           description: Link Codex worktrees to this sandbox's host-shared directory
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      delivery: inline
+      content: |
+        ## Worktree
+
+        Create worktree under /home/agent/.codex/worktrees

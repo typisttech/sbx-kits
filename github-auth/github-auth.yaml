@@ -46,18 +46,12 @@ capabilities:
   - type: com.docker.sandbox/agent-context@2
     config:
       content: |
-        # GitHub CLI
+        ## GitHub authentication
 
         `gh` is installed and on `PATH`.
 
         Authentication is proxy-managed: `GH_TOKEN` is set to a sentinel and the
-        real credential is injected on requests to:
-          - api.github.com
-          - codeload.github.com
-          - github.com
-          - github.com
-          - raw.githubusercontent.com
-          - uploads.github.com
+        real credential is injected on requests to GitHub domains.
         Never print or copy the token; it is not the real value anyway.
 
         Don't run `gh auth login` — authentication already works.
@@ -65,3 +59,6 @@ capabilities:
         Prefer `gh` over raw git for GitHub operations: `gh pr create`,
         `gh issue list`, `gh run watch`, `gh api` for anything without a
         dedicated subcommand.
+
+        Never bypass pull request required checks: Don't run `gh pr merge`
+        with `--admin`.

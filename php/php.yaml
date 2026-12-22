@@ -73,4 +73,4 @@ capabilities:
 
         PHP ${{ kit.args.version }} is installed and on `PATH`.
 
-        Don't raise the minimum PHP requirement `composer.json` above ${{ kit.args.version }}.
+        Don't raise minimum PHP requirement `composer.json` above ${{ kit.args.version }}.
