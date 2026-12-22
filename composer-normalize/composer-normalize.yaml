@@ -3,8 +3,8 @@
 schemaVersion: "3"
 displayName: composer-normalize
 description: Install ergebnis/composer-normalize
-licenses:
-  - MIT
+sourceUrl: https://github.com/ergebnis/composer-normalize
+licenses: [MIT]
 
 kind: mixin
 

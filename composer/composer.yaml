@@ -3,6 +3,7 @@
 schemaVersion: "3"
 displayName: composer
 description: Install Composer
+sourceUrl: https://github.com/composer/composer
 
 kind: mixin
 

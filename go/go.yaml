@@ -2,8 +2,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
 schemaVersion: "3"
 displayName: Go
-licenses:
-  - BSD-3-Clause
+sourceUrl: https://go.googlesource.com/go
+licenses: [BSD-3-Clause]
 
 kind: mixin
 
@@ -16,6 +16,7 @@ args:
     description: Go release to install
     buildArg: GO_VERSION
 
+  # Source URL: https://go.googlesource.com/vuln
   govulncheck_version:
     default: "1.11.0"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
