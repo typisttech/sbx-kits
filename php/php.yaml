@@ -2,6 +2,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
 schemaVersion: "3"
 displayName: php
+sourceUrl: https://github.com/php/php-src
 
 kind: mixin
 

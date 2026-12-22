@@ -2,6 +2,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
 schemaVersion: "3"
 displayName: Zizmor
+sourceUrl: https://github.com/zizmorcore/zizmor
 
 kind: mixin
 
