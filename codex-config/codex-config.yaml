@@ -24,8 +24,6 @@ capabilities:
             touch /home/agent/.codex/config.toml
             cat >> /home/agent/.codex/config.toml << 'EOF'
 
-            # Added by codex-config kit
-
             [analytics]
             enabled = false
 
@@ -42,22 +40,24 @@ capabilities:
             status_line = ["model-with-reasoning", "current-dir", "thread-name", "git-branch", "pull-request-number", "run-state", "context-remaining", "five-hour-limit", "total-input-tokens", "total-output-tokens", "thread-credits", "estimated-thread-cost", "task-progress", "project-name"]
 
             [[skills.config]]
-            path = "/home/agent/.codex/skills/.system/skill-installer/SKILL.md"
+            name = "skill-installer"
             enabled = false
 
             [[skills.config]]
-            path = "/home/agent/.codex/skills/.system/openai-docs/SKILL.md"
+            name = "skill-creator"
+            enabled = true # TODO!
+
+            [[skills.config]]
+            name = "openai-docs"
             enabled = false
 
             [[skills.config]]
-            path = "/home/agent/.codex/skills/.system/imagegen/SKILL.md"
+            name = "imagegen"
             enabled = false
 
             [[skills.config]]
-            path = "/home/agent/.codex/skills/.system/create-statusline/SKILL.md"
+            name = "create-statusline"
             enabled = false
-
-            # End of codex-config kit
 
             EOF
           user: "1000"
@@ -86,6 +86,16 @@ capabilities:
             EOF
           user: "0"
           description: Edit /etc/codex/requirements.toml
+
+        - command: |
+            set -eux
+
+            codex plugin marketplace add /Users/work/Developer/Code/tt-agent-plugins
+            codex plugin add --marketplace tt-agent-plugins go
+            codex plugin add --marketplace tt-agent-plugins rtk
+          user: "1000"
+          env: [CODEX_HOME]
+          description: Enable tt-agent-plugins
 
   - type: com.docker.sandbox/agent-context@2
     config:
