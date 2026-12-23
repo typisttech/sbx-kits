@@ -40,7 +40,6 @@ sbx skills add cursor/plugins \
 --skill technical-writing \
 --skill unslop
 
-sbx skills add openai/plugins --skill plugin-creator && \
 sbx skills add vercel-labs/agent-browser --skill agent-browser
 
 sbx daemon restart && \
