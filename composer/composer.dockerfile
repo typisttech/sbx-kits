@@ -36,7 +36,7 @@ ARG COMPOSER_FUND \
     COMPOSER_MEMORY_LIMIT \
     COMPOSER_NO_INTERACTION
 
-ENV PATH="/composer/vendor/bin:${PATH}" \
+ENV PATH="/opt/composer/vendor/bin:${PATH}" \
     COMPOSER_HOME="/opt/composer" \
     COMPOSER_FUND="${COMPOSER_FUND}" \
     COMPOSER_MEMORY_LIMIT="${COMPOSER_MEMORY_LIMIT}" \
