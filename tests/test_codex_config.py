@@ -41,16 +41,30 @@ class TrustProjectsTest(unittest.TestCase):
         )
         return tomllib.loads(self.config.read_text())["projects"]
 
-    def test_rejects_paths_and_non_directories(self):
+    def test_rejects_invalid_paths_and_non_directories(self):
         (self.workspace / "link").symlink_to(self.home, target_is_directory=True)
         (self.workspace / "file").touch()
-        for name in (".", "..", "./repo", "repo/", "nested/repo", "../outside",
-                     str(self.workspace / "repo"), "link", "file"):
+        (self.workspace / "repo").mkdir()
+        (self.workspace / "repo/link").symlink_to(self.home, target_is_directory=True)
+        for name in (
+            ".", "..", "./repo", "repo/", "repo//app", "repo/./app", "repo/../app",
+            "../outside", str(self.workspace / "repo"), "link", "link/app",
+            "repo/link", "repo/link/app", "file", "file/app",
+        ):
             with self.subTest(name=name):
                 with self.assertRaises(subprocess.CalledProcessError) as error:
                     self.trust("valid", name)
                 self.assertIn(b"subdirectory", error.exception.stderr)
                 self.assertEqual(self.config.read_text(), "")
+
+    def test_nested_projects(self):
+        nested = self.workspace / "my repo/packages/app"
+        nested.mkdir(parents=True)
+        projects = self.trust("my repo/packages/app", "my repo/packages/app", "new/subdir")
+        self.assertEqual(projects, {
+            str(nested): {"trust_level": "trusted"},
+            str(self.workspace / "new/subdir"): {"trust_level": "trusted"},
+        })
 
     def test_unique_child_names(self):
         (self.workspace / "my repo").mkdir()

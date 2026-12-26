@@ -9,7 +9,7 @@ version: 0.0.1
 
 args:
   trusted_projects:
-    description: Direct workspace subdirectory names, one per line (no paths)
+    description: Workspace-relative subdirectory paths, one per line (for example repo/packages/app)
     env: CODEX_CONFIG_TRUSTED_PROJECTS
 
   plugin_marketplaces:
@@ -93,22 +93,28 @@ capabilities:
 
             config="${CODEX_HOME}/config.toml"
             ws=$(realpath -m -- "${WORKSPACE_DIR:-/home/agent/workspace}")
-            # Validate every name before granting trust to any project.
+            # Validate every path before granting trust to any project.
             entries=$(
               printf '%s\n' "${CODEX_CONFIG_TRUSTED_PROJECTS:-}" |
                 awk '{sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "")} NF && !seen[$0]++' |
-                while IFS= read -r name; do
-                  case "$name" in
-                    . | .. | */*)
-                      printf 'Expected a workspace subdirectory name: %s\n' "$name" >&2
+                while IFS= read -r relative; do
+                  project="${ws%/}"
+                  while :; do
+                    component=${relative%%/*}
+                    case "$component" in
+                      "" | . | ..)
+                        printf 'Expected a relative workspace subdirectory: %s\n' "$relative" >&2
+                        exit 1
+                        ;;
+                    esac
+                    project="$project/$component"
+                    if [ -L "$project" ] || { [ -e "$project" ] && [ ! -d "$project" ]; }; then
+                      printf 'Expected a workspace subdirectory: %s\n' "$project" >&2
                       exit 1
-                      ;;
-                  esac
-                  project="${ws%/}/$name"
-                  if [ -L "$project" ] || { [ -e "$project" ] && [ ! -d "$project" ]; }; then
-                    printf 'Expected a workspace subdirectory: %s\n' "$project" >&2
-                    exit 1
-                  fi
+                    fi
+                    [ "$relative" != "$component" ] || break
+                    relative=${relative#*/}
+                  done
                   printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$(toml_key "$project")"
                 done
             )
