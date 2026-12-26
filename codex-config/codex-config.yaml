@@ -7,6 +7,27 @@ kind: mixin
 
 version: 0.0.1
 
+args:
+  trusted_projects:
+    description: >-
+      List one workspace-relative project path per line, such as repo or repo/packages/app.
+      Blank lines and duplicates are ignored. Directories may be created later.
+      Absolute paths, empty components, . and .. components, symlinks, and files
+      invalidate the entire list.
+    env: CODEX_CONFIG_TRUSTED_PROJECTS
+
+  plugin_marketplaces:
+    description: Marketplace sources to register, one per line
+    env: CODEX_CONFIG_PLUGIN_MARKETPLACES
+
+  plugins:
+    description: Plugin@marketplace IDs to install, one per line
+    env: CODEX_CONFIG_PLUGINS
+
+  disabled_plugins:
+    description: Plugin@marketplace IDs to disable, one per line. Omit IDs listed in plugins.
+    env: CODEX_CONFIG_DISABLED_PLUGINS
+
 requires: [codex]
 
 capabilities:
@@ -20,9 +41,29 @@ capabilities:
         - command: |
             set -eux
 
-            mkdir -p /home/agent/.codex
-            touch /home/agent/.codex/config.toml
-            cat >> /home/agent/.codex/config.toml << 'EOF'
+            mkdir -p /etc/codex
+            touch /etc/codex/requirements.toml
+            cat >> /etc/codex/requirements.toml << 'EOF'
+
+            [feedback]
+            enabled = false
+
+            [otel]
+            exporter = "none"
+            metrics_exporter = "none"
+            trace_exporter = "none"
+            log_user_prompt = false
+
+            EOF
+          user: "0"
+          description: Edit /etc/codex/requirements.toml
+
+        - command: |
+            set -eux
+
+            mkdir -p "${CODEX_HOME}"
+            touch "${CODEX_HOME}/config.toml"
+            cat >> "${CODEX_HOME}/config.toml" << 'EOF'
 
             [analytics]
             enabled = false
@@ -39,63 +80,102 @@ capabilities:
             [tui]
             status_line = ["model-with-reasoning", "current-dir", "thread-name", "git-branch", "pull-request-number", "run-state", "context-remaining", "five-hour-limit", "total-input-tokens", "total-output-tokens", "thread-credits", "estimated-thread-cost", "task-progress", "project-name"]
 
-            [[skills.config]]
-            name = "skill-installer"
-            enabled = false
-
-            [[skills.config]]
-            name = "skill-creator"
-            enabled = true # TODO!
-
-            [[skills.config]]
-            name = "openai-docs"
-            enabled = false
-
-            [[skills.config]]
-            name = "imagegen"
-            enabled = false
-
-            [[skills.config]]
-            name = "create-statusline"
+            [skills.bundled]
             enabled = false
 
             EOF
-          user: "1000"
-          description: Edit ~/.codex/config.toml
-
-        - command: |
-            set -eux
-
-            mkdir -p /etc/codex
-            touch /etc/codex/requirements.toml
-            cat >> /etc/codex/requirements.toml << 'EOF'
-
-            # Added by codex-config kit
-
-            [feedback]
-            enabled = false
-
-            [otel]
-            exporter = "none"
-            metrics_exporter = "none"
-            trace_exporter = "none"
-            log_user_prompt = false
-
-            # End of codex-config kit
-
-            EOF
-          user: "0"
-          description: Edit /etc/codex/requirements.toml
-
-        - command: |
-            set -eux
-
-            codex plugin marketplace add /Users/work/Developer/Code/tt-agent-plugins
-            codex plugin add --marketplace tt-agent-plugins go
-            codex plugin add --marketplace tt-agent-plugins rtk
           user: "1000"
           env: [CODEX_HOME]
-          description: Enable tt-agent-plugins
+          description: Edit ${CODEX_HOME}/config.toml
+
+        - command: |
+            set -eux
+
+            toml_key() {
+              printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+            }
+
+            config="${CODEX_HOME}/config.toml"
+            ws=$(realpath -m -- "${WORKSPACE_DIR:-/home/agent/workspace}")
+            # Codex can ignore keys ending in /. or /, and duplicate TOML tables
+            # prevent startup. Require one spelling per path and validate the
+            # whole list before appending any trust entries.
+            entries=$(
+              printf '%s\n' "${CODEX_CONFIG_TRUSTED_PROJECTS:-}" |
+                awk '{sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "")} NF && !seen[$0]++' |
+                while IFS= read -r relative; do
+                  project="${ws%/}"
+                  while :; do
+                    component=${relative%%/*}
+                    case "$component" in
+                      "" | . | ..)
+                        printf 'Expected a relative workspace subdirectory: %s\n' "$relative" >&2
+                        exit 1
+                        ;;
+                    esac
+                    project="$project/$component"
+                    if [ -L "$project" ] || { [ -e "$project" ] && [ ! -d "$project" ]; }; then
+                      printf 'Expected a workspace subdirectory: %s\n' "$project" >&2
+                      exit 1
+                    fi
+                    [ "$relative" != "$component" ] || break
+                    relative=${relative#*/}
+                  done
+                  printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$(toml_key "$project")"
+                done
+            )
+            if [ -n "$entries" ]; then
+              printf '%s\n' "$entries" >> "$config"
+            fi
+          user: "1000"
+          env: [CODEX_HOME, WORKSPACE_DIR, CODEX_CONFIG_TRUSTED_PROJECTS]
+          description: Trust projects
+
+        - command: |
+            set -eux
+
+            printf '%s\n' "${CODEX_CONFIG_PLUGIN_MARKETPLACES:-}" |
+              awk '{sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "")} NF && !seen[$0]++' |
+              while IFS= read -r source; do
+                codex plugin marketplace add -- "$source" </dev/null
+              done
+          user: "1000"
+          env: [CODEX_HOME, CODEX_CONFIG_PLUGIN_MARKETPLACES]
+          description: Add plugin marketplaces
+
+        - command: |
+            set -eux
+
+            printf '%s\n' "${CODEX_CONFIG_PLUGINS:-}" |
+              awk '{sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "")} NF && !seen[$0]++' |
+              while IFS= read -r plugin; do
+                codex plugin add -- "$plugin" </dev/null
+              done
+          user: "1000"
+          env: [CODEX_HOME, CODEX_CONFIG_PLUGINS]
+          description: Install plugins
+
+        - command: |
+            set -eux
+
+            toml_key() {
+              printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+            }
+
+            config="${CODEX_HOME}/config.toml"
+            printf '%s\n' "${CODEX_CONFIG_DISABLED_PLUGINS:-}" |
+              awk '{sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "")} NF && !seen[$0]++' |
+              while IFS= read -r plugin; do
+                section=$(printf '[plugins."%s"]' "$(toml_key "$plugin")")
+                if grep -Fxq -- "$section" "$config"; then
+                  printf 'Cannot append %s twice. Check plugins and disabled_plugins.\n' "$section" >&2
+                  exit 1
+                fi
+                printf '\n%s\nenabled = false\n' "$section" >> "$config"
+              done
+          user: "1000"
+          env: [CODEX_HOME, CODEX_CONFIG_DISABLED_PLUGINS]
+          description: Disable plugins
 
   - type: com.docker.sandbox/agent-context@2
     config:
