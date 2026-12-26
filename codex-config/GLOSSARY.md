@@ -1,6 +1,6 @@
-# Sandbox kits
+# Codex configuration
 
-Sandbox kits configure the tools and projects available to an agent in a sandbox.
+The Codex configuration kit lets you choose which projects Codex trusts in a sandbox.
 
 ## Language
 
