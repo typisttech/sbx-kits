@@ -10,6 +10,7 @@ version: "${{ kit.args.version }}"
 
 args:
   version:
+    # renovate: datasource=github-releases depName=vercel-labs/agent-browser
     default: "0.45.1"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: agent-browser release to install

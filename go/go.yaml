@@ -11,6 +11,7 @@ version: "${{ kit.args.version }}"
 
 args:
   version:
+    # renovate: datasource=golang-version depName=golang
     default: "1.27.5"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: Go release to install
@@ -18,6 +19,7 @@ args:
 
   # Source URL: https://go.googlesource.com/vuln
   govulncheck_version:
+    # renovate: datasource=go depName=golang.org/x/vuln
     default: "1.11.0"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: govulncheck release to install
