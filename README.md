@@ -23,12 +23,14 @@ sbx secret set openai --oauth
 sbx secret set github --ref 'op://Private/XXX/token' --refresh 24h
 
 sbx skills add mattpocock/skills \
+--skill codebase-design \
 --skill domain-modeling \
 --skill grill-me \
 --skill grill-with-docs \
 --skill grilling \
---skill retro \
 --skill handoff \
+--skill improve-codebase-architecture \
+--skill retro \
 --skill wait-what \
 --skill writing-for-agents
 
