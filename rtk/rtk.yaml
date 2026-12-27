@@ -22,8 +22,6 @@ args:
 
 provides: ["rtk@${{ kit.args.version }}"]
 
-requires: ["codex"]
-
 capabilities:
   - type: com.docker.sandbox/host-mount@1
     config:
