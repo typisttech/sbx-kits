@@ -71,6 +71,14 @@ jobs:
           LAYOUT: ${{ runner.temp }}/${{ matrix.kit }}
           TAG: dev
 
+      - name: Test runsetup lifecycle file
+        if: matrix.kit == 'setup'
+        shell: bash
+        run: kit-tck inspect -layout "${LAYOUT}" -descriptor -format json "${TAG}" | bash setup/test-runsetup.sh
+        env:
+          LAYOUT: ${{ runner.temp }}/${{ matrix.kit }}
+          TAG: dev
+
   wait-for-all-test:
     if: cancelled() || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'failure')
     needs:
