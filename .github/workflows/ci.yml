@@ -19,9 +19,10 @@ permissions: {}
 
 jobs:
   test:
+    name: test (${{ matrix.kit }}${{ matrix.arch == 'amd64' && ', amd64' || '' }})
     permissions:
       contents: read
-    runs-on: ubuntu-26.04-arm
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-26.04' || 'ubuntu-26.04-arm' }}
     strategy:
       matrix:
         kit:
@@ -41,6 +42,18 @@ jobs:
           - setup
           - telemetry
           - zizmor
+        arch:
+          - arm64
+        include:
+          # These kits download or install architecture-specific binaries.
+          - kit: agent-browser
+            arch: amd64
+          - kit: go
+            arch: amd64
+          - kit: rtk
+            arch: amd64
+          - kit: zizmor
+            arch: amd64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +64,7 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           push: false
+          platforms: linux/${{ matrix.arch }}
           context: ./${{ matrix.kit }}
           file: ./${{ matrix.kit }}/${{ matrix.kit }}.yaml
           tags: tt-sbx-kits/${{ matrix.kit }}:dev
@@ -59,7 +73,7 @@ jobs:
       - uses: docker/sandbox-kit-spec/actions/setup-tck@7c8b7cd53acc7271184b5c66ab0acb9613df56c7 # v3.0.0-m.14
         with:
           version: v3.0.0-m.14
-          sha256: 9767495b7e72753c740d74ec287d3a22ca0cb9ca0d7024e651325c2d5e0456ab
+          sha256: ${{ matrix.arch == 'amd64' && 'cc246acdf0343f83a4f80d54fadf889f13e193c4b907d0c6c5a84aec7a46ebd8' || '9767495b7e72753c740d74ec287d3a22ca0cb9ca0d7024e651325c2d5e0456ab' }}
 
       - run: kit-tck inspect -layout "${LAYOUT}" "${TAG}"
         env:
