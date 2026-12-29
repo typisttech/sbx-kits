@@ -181,8 +181,22 @@ capabilities:
     config:
       delivery: inline
       content: |
-        ## Subagent
+        ## Delegation
 
-        Use cheaper models for subagents if fit.
-        For example, use `luna` for running tests, formatting, linting,
-        searching/fetching web; use `sol` for coding.
+        Resolve models at launch for subagents and CLI runs, including skills.
+        Default to Luna Low for search and routine checks, Sol Low for routine coding,
+        Sol Medium for complex changes, Sol High for difficult debugging and Astra Medium for reviews.
+        If unavailable, disclose an equivalent or cheaper capable substitute.
+        Ask before replacing a user-selected model.
+
+        Astra High or above and Sol Extra High or above require explicit user approval.
+        A direct request counts. Explain the need and scope when asking.
+        Approval covers task resumptions. New rounds need approval unless explicitly covered.
+
+        Run trivial commands directly. Give each delegate a bounded task, minimal context
+        and a completion criterion. Separate parallel edits. Check the integrated result.
+
+        ## Checks
+
+        Use `$ttstack:verify` and follow `$ttstack:independent-review` triggers unless overridden.
+        If a required skill is missing, report that step blocked without substitution.

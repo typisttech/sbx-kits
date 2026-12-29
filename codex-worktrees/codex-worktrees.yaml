@@ -61,6 +61,8 @@ capabilities:
     config:
       delivery: inline
       content: |
-        ## Worktree
+        ## Worktrees
 
-        Create worktree under /home/agent/.codex/worktrees
+        The parent reuses clean dedicated branches. For work starting on main, unrelated
+        edits or concurrent tasks, create separate worktrees under `/home/agent/.codex/worktrees`.
+        Keep worktrees and investigation artifacts unless the user requests cleanup.

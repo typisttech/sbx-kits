@@ -1,5 +1,7 @@
 # sbx kits
 
+## Sandbox setup
+
 ```bash
 sbx reset --force
 
