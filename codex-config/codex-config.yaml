@@ -185,7 +185,7 @@ capabilities:
 
         Resolve models at launch for subagents and CLI runs, including skills.
         Default to Luna Low for search and routine checks, Sol Low for routine coding,
-        Sol Medium for complex changes, Sol High for difficult debugging and Astra Medium for independent reviews.
+        Sol Medium for complex changes, Sol High for difficult debugging and Astra Medium for reviews.
         If unavailable, disclose an equivalent or cheaper capable substitute.
         Ask before replacing a user-selected model.
 

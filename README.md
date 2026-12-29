@@ -1,11 +1,5 @@
 # sbx kits
 
-## Codex
-
-- [Set up ttstack, approve models and isolate worktrees](codex-config/README.md)
-- [Project trust and delegation glossary](codex-config/GLOSSARY.md)
-- [Why model policy belongs in the sandbox](codex-config/docs/adr/0001-keep-model-policy-in-the-sandbox.md)
-
 ## Sandbox setup
 
 ```bash
