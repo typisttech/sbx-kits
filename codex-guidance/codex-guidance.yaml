@@ -1,0 +1,57 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: Codex guidance
+
+kind: mixin
+
+version: 0.0.1
+
+args:
+  git_workspace_mode:
+    default: "true"
+    enum: ["true", "false"]
+    description: Retain Git workspace mode guidance
+    env: CODEX_GUIDANCE_GIT_WORKSPACE_MODE
+
+requires: [codex]
+
+dockerfile: ./codex-guidance.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      files:
+        - path: /home/agent/.config/setup.d/10-codex-guidance.sh
+          overwrite: true
+          mode: "0555"
+          content: |
+            python3 /opt/codex-guidance/prepare.py
+          description: Prepare on-demand Codex guidance before the first agent session
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      delivery: inline
+      content: |
+        <!-- codex-guidance:router start -->
+        ## SBX guidance
+
+        You are in a Docker Sandbox. Credentials are proxy-managed; do not
+        copy tokens. Report denied network destinations to the user rather
+        than bypassing policy. Persist shell variables in /etc/sandbox-persistent.sh,
+        never shell completions.
+
+        Read only the relevant reference in ${{ kit.env.CODEX_HOME }}/sbx-guidance/:
+
+        - Environment and shell setup: environment.md.
+        - Network denials and connectivity: network.md.
+        - Ports, host services and Docker: services.md.
+        - .NET Aspire IPv6: dotnet-aspire.md.
+        - GitHub authentication and PRs: github.md (examples may be outdated).
+        - Direct workspace edits reach the host; clones do not sync: git-workspace.md.
+        - Sandbox identity and Codex runtime: codex.md.
+        - Package installation: packages.md.
+
+        If references are missing, use the remaining original guidance or
+        report incomplete preparation. Do not read the upstream backup wholesale.
+        <!-- codex-guidance:router end -->

@@ -27,6 +27,7 @@ jobs:
         kit:
           - agent-browser
           - codex-config
+          - codex-guidance
           - codex-worktrees
           - composer
           - composer-normalize
