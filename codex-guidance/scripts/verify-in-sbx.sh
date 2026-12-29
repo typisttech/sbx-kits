@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Manual only: run against genuine SBX on a Mac. No agent inference.
+# Manual only: run against genuine sbx on a Mac. No agent inference.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/../.." && pwd)

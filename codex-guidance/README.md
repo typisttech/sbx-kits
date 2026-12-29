@@ -41,11 +41,11 @@ changing `AGENTS.md`.
   54dc2d6cd796c15db36131b36a26b7855290ff3b131046eaaa28ded8bd7864ef,
   verified in the materialized default AGENTS.md.
 
-The prefix includes the SBX guidance and Codex workload guidance, separated
+The prefix includes the sbx guidance and Codex workload guidance, separated
 by a blank line. The managed start/end markers and all subsequent guidance
 are outside the prefix. The reference sections are extracted from the live
 profile; upstream text is not copied into this repository. Historical
-examples are not necessarily valid for newer SBX releases or credential
+examples are not necessarily valid for newer sbx releases or credential
 configurations.
 
 When the original text changes, review a fresh default profile, update the
@@ -55,7 +55,7 @@ verification before supporting that baseline.
 ## Verification
 
 The CI kit matrix checks build and TCK conformance. It does not execute setup
-hooks or start SBX. On a Mac with SBX and Docker kit building configured, run
+hooks or start sbx. On a Mac with sbx and Docker kit building configured, run
 the following script from a checked-out revision:
 
 ```bash

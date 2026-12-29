@@ -1,4 +1,4 @@
-"""Move only the recognized SBX/Codex guidance into on-demand references."""
+"""Move only the recognized sbx/Codex guidance into on-demand references."""
 
 import hashlib
 import os
@@ -17,7 +17,7 @@ GIT_WORKSPACE_LINE = (
     b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n"
 )
 
-# SBX v0.57.0 + sbx/codex:0.180.0 (see README for provenance).
+# sbx v0.57.0 + sbx/codex:0.180.0 (see README for provenance).
 PREFIX_SIZE = 19714
 PREFIX_SHA256 = "54dc2d6cd796c15db36131b36a26b7855290ff3b131046eaaa28ded8bd7864ef"
 

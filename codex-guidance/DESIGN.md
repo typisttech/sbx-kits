@@ -13,4 +13,4 @@
 - Make preparation recoverable and repeatable. Keep an unindexed upstream
   backup and prepare references before atomically updating the profile.
 - Claim only what was verified. CI checks conformance; a manually run
-  disposable SBX test checks lifecycle behavior.
+  disposable sbx test checks lifecycle behavior.

@@ -6,7 +6,7 @@ instructions loaded at the beginning of each Codex session.
 ## Language
 
 **Upstream guidance**:
-The two original bodies supplied by the SBX runtime and the Codex workload,
+The two original bodies supplied by the sbx runtime and the Codex workload,
 before custom kit contributions.
 
 **Reference section**:

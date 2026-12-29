@@ -34,7 +34,7 @@ capabilities:
       delivery: inline
       content: |
         <!-- codex-guidance:router start -->
-        ## SBX guidance
+        ## sbx guidance
 
         You are in a Docker Sandbox. Credentials are proxy-managed; do not
         copy tokens. Report denied network destinations to the user rather
