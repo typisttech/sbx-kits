@@ -54,7 +54,7 @@ def references(prefix, include_workspace):
     if not known(prefix):
         raise ValueError("upstream guidance does not match the reviewed baseline")
     lines = prefix.splitlines(keepends=True)
-    files = {"upstream.md": prefix}
+    files = {"AGENTS.md.bak": prefix}
     for name, ranges in SECTIONS.items():
         if name == "git-workspace.md" and not include_workspace:
             continue
@@ -128,7 +128,7 @@ def main():
                 raise ValueError("prepared reference directory is missing or unsafe")
             if known(managed[len(PREPARED) : len(PREPARED) + PREFIX_SIZE]):
                 raise ValueError("upstream guidance reappeared after preparation")
-            backup = regular_bytes(directory / "upstream.md")
+            backup = regular_bytes(directory / "AGENTS.md.bak")
             verify_files(directory, references(backup, include_workspace))
             if router.count(GIT_WORKSPACE_LINE) != int(include_workspace):
                 raise ValueError("prepared router differs from the requested workspace mode")

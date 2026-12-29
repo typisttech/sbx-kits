@@ -26,7 +26,9 @@ a background hook, or alter the credentials or network policy.
 
 When the profile matches the reviewed upstream prefix, the setup hook
 extracts verbatim sections into `$CODEX_HOME/sbx-guidance/`. It retains an unindexed
-`upstream.md` backup. Unknown content is left intact with a warning; this takes
+backup at `$CODEX_HOME/sbx-guidance/AGENTS.md.bak` containing only the two original
+upstream guidance bodies, not the entire `AGENTS.md`. Unknown content is left
+intact with a warning; this takes
 precedence over the opt-out. Repeated setup verifies the references rather
 than overwriting them. A damaged prepared profile produces a warning; a
 collision or failure while writing new references aborts preparation without

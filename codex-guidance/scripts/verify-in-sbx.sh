@@ -93,7 +93,7 @@ assert hashlib.sha256(prefix).hexdigest() == "54dc2d6cd796c15db36131b36a26b78552
 assert b"Inline probe must survive guidance preparation." in before
 assert b"User-authored probe must survive guidance preparation." in before
 assert b"<!-- sbx:kits-section start -->" in before
-assert (refs / "upstream.md").read_bytes() == prefix
+assert (refs / "AGENTS.md.bak").read_bytes() == prefix
 
 expected = before[:offset] + b"<!-- codex-guidance:prepared -->\n" + before[offset + len(prefix) :]
 workspace_line = b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n"
@@ -118,14 +118,14 @@ ranges = {
 }
 if sys.argv[1] == "false":
     del ranges["git-workspace.md"]
-assert {p.name for p in refs.iterdir()} == set(ranges) | {"upstream.md"}
+assert {p.name for p in refs.iterdir()} == set(ranges) | {"AGENTS.md.bak"}
 for filename, pieces in ranges.items():
     expected = b"".join(b"".join(lines[first - 2 : last - 1]) for first, last in pieces)
     assert (refs / filename).read_bytes() == expected, filename
 print("Preparation and preservation verified.")
 PY
   sbx exec "$name" -- sh -ec '
-    sha256sum "$CODEX_HOME/AGENTS.md" "$CODEX_HOME"/sbx-guidance/*.md > /tmp/codex-guidance-prepared.sha256
+    sha256sum "$CODEX_HOME/AGENTS.md" "$CODEX_HOME/sbx-guidance/AGENTS.md.bak" "$CODEX_HOME"/sbx-guidance/*.md > /tmp/codex-guidance-prepared.sha256
   '
   sbx exec "$name" -- bash -lc runsetup
   sbx exec "$name" -- sha256sum -c /tmp/codex-guidance-prepared.sha256
