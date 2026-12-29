@@ -5,57 +5,54 @@ displayName: Codex worktrees
 
 kind: mixin
 
-version: 0.0.1
+version: 0.1.0
 
-requires: [codex]
+args:
+  root:
+    default: .codex-worktrees
+    pattern: '^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
+    description: Worktree root relative to the sbx workspace
+    env: CODEX_WORKTREES_ROOT
+
+requires:
+  - codex
+  - deb/coreutils # For realpath
+  - deb/grep
+  - deb/jq
 
 capabilities:
-  - type: com.docker.sandbox/host-mount@1
-    config:
-      mode: "0700"
-      path: /home/agent/codex-worktrees
-
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
         - command: |
-            set -eux
+            set -eu
 
-            case "${SANDBOX_NAME:-}" in
-              "" | . | .. | */*)
-                printf 'SANDBOX_NAME must be one path segment, got: "%s"\n' "${SANDBOX_NAME:-}" >&2
+            : "${WORKSPACE_DIR:?sbx workspace is required}"
+            case "/${CODEX_WORKTREES_ROOT}/" in
+              *//* | */./* | */../*)
+                printf 'Expected a relative workspace subdirectory: %s\n' "${CODEX_WORKTREES_ROOT}" >&2
                 exit 1
                 ;;
             esac
 
-            state="/home/agent/.codex"
-            worktrees="/home/agent/codex-worktrees/${SANDBOX_NAME}"
-
-            mkdir -p "${state}"
-
-            link="${state}/worktrees"
-            target="${worktrees}/worktrees"
-            mkdir -p "${target}"
-            if [ -L "${link}" ]; then
-              if [ "$(readlink "${link}")" != "${target}" ]; then
-                printf 'Refusing to replace unexpected symlink: %s\n' "${link}" >&2
-                exit 1
-              fi
-              continue
+            workspace=$(realpath -m -- "${WORKSPACE_DIR}")
+            worktrees=$(realpath -m -- "${workspace}/${CODEX_WORKTREES_ROOT}")
+            if [ "${worktrees}" != "${workspace}/${CODEX_WORKTREES_ROOT}" ]; then
+              printf 'Worktree root must be a canonical workspace subdirectory: %s\n' "${worktrees}" >&2
+              exit 1
             fi
 
-            # rmdir preserves existing state and refuses mounted volumes.
-            if [ -e "${link}" ]; then
-              if ! rmdir "${link}"; then
-                printf 'Cannot replace %s; move existing state to the host directory first.\n' "${link}" >&2
-                exit 1
-              fi
+            config="${CODEX_HOME}/config.toml"
+            if grep -Eq '^[[:space:]]*\[[[:space:]]*desktop[[:space:]]*\]' "${config}"; then
+              printf 'Cannot append [desktop] twice: %s\n' "${config}" >&2
+              exit 1
             fi
-            ln -s "${target}" "${link}"
+
+            root=$(jq -cn --arg path "${worktrees}" '$path')
+            printf '\n[desktop]\ngit-worktree-root = %s\n' "${root}" >> "${config}"
           user: "1000"
-          env:
-            - SANDBOX_NAME
-          description: Link Codex worktrees to this sandbox's host-shared directory
+          env: [CODEX_HOME, WORKSPACE_DIR, CODEX_WORKTREES_ROOT]
+          description: Configure Codex worktrees in the sbx workspace
 
   - type: com.docker.sandbox/agent-context@2
     config:
@@ -64,5 +61,6 @@ capabilities:
         ## Worktrees
 
         The parent reuses clean dedicated branches. For work starting on main, unrelated
-        edits or concurrent tasks, create separate worktrees under `/home/agent/.codex/worktrees`.
+        edits or concurrent tasks, create separate worktrees under
+        `${{ kit.env.WORKSPACE_DIR }}/${{ kit.args.root }}`.
         Keep worktrees and investigation artifacts unless the user requests cleanup.
