@@ -30,7 +30,6 @@ sbx skills add mattpocock/skills \
 --skill grill-me \
 --skill grill-with-docs \
 --skill grilling \
---skill handoff \
 --skill improve-codebase-architecture \
 --skill retro \
 --skill wait-what \
