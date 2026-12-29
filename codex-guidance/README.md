@@ -23,14 +23,14 @@ a background hook, or alter the credentials or network policy.
 | Kit argument | Default | Description |
 |---|---|---|
 | `git_workspace_mode` | `true` | Set to `false` to omit the Git workspace mode summary and its reference. GitHub authentication guidance is unaffected. |
+| `dotnet_aspire_ipv6` | `true` | Set to `false` to omit the .NET Aspire IPv6 summary and its reference. |
 
 When the profile matches the reviewed upstream prefix, the setup hook
 extracts verbatim sections into `$CODEX_HOME/sbx-guidance/`. It retains an unindexed
 backup at `$CODEX_HOME/sbx-guidance/AGENTS.md.bak` containing only the two original
 upstream guidance bodies, not the entire `AGENTS.md`. Unknown content is left
-intact with a warning; this takes
-precedence over the opt-out. Repeated setup verifies the references rather
-than overwriting them. A damaged prepared profile produces a warning; a
+intact with a warning; this takes precedence over either opt-out. Repeated setup
+verifies the references rather than overwriting them. A damaged prepared profile produces a warning; a
 collision or failure while writing new references aborts preparation without
 changing `AGENTS.md`.
 
@@ -65,7 +65,8 @@ bash codex-guidance/scripts/verify-in-sbx.sh
 ```
 
 This creates uniquely named disposable sandboxes without a host workspace
-mount, uses both argument values, tests the actual runsetup hook, checks
-preservation, repeat setup, stop/start, and both warning paths. It stops the sandboxes.
+mount, covers all four combinations of the two arguments, tests the actual
+runsetup hook, and checks preservation, repeat setup, stop/start, and both
+warning paths. It stops the sandboxes.
 It does not launch an AI inference session, modify existing sandboxes, or
 remove the disposable sandboxes. Remove them when no longer needed.

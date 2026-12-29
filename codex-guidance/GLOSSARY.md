@@ -20,6 +20,10 @@ A short always-visible set of sandbox facts and pointers to relevant
 The optional portion of **Upstream guidance** that describes direct and clone
 workspace modes.
 
+**.NET Aspire IPv6 guidance**:
+The optional portion of **Upstream guidance** concerning .NET Aspire IPv6
+networking.
+
 **Preparation**:
 The explicit step that moves recognized **Upstream guidance** out of the
 initial context into **Reference sections**, retaining other instructions.

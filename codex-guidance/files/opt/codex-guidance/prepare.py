@@ -13,9 +13,16 @@ END = b"<!-- sbx:guidance end -->"
 ROUTER_START = b"<!-- codex-guidance:router start -->"
 ROUTER_END = b"<!-- codex-guidance:router end -->"
 PREPARED = b"<!-- codex-guidance:prepared -->\n"
-GIT_WORKSPACE_LINE = (
-    b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n"
-)
+OPTIONAL_SECTIONS = {
+    "git-workspace.md": (
+        "CODEX_GUIDANCE_GIT_WORKSPACE_MODE",
+        b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n",
+    ),
+    "dotnet-aspire.md": (
+        "CODEX_GUIDANCE_DOTNET_ASPIRE_IPV6",
+        b"- .NET Aspire IPv6: dotnet-aspire.md.\n",
+    ),
+}
 
 # sbx v0.57.0 + sbx/codex:0.180.0 (see README for provenance).
 PREFIX_SIZE = 19714
@@ -50,13 +57,13 @@ def known(prefix):
     return len(prefix) == PREFIX_SIZE and hashlib.sha256(prefix).hexdigest() == PREFIX_SHA256
 
 
-def references(prefix, include_workspace):
+def references(prefix, omitted):
     if not known(prefix):
         raise ValueError("upstream guidance does not match the reviewed baseline")
     lines = prefix.splitlines(keepends=True)
     files = {"AGENTS.md.bak": prefix}
     for name, ranges in SECTIONS.items():
-        if name == "git-workspace.md" and not include_workspace:
+        if name in omitted:
             continue
         files[name] = b"".join(
             b"".join(lines[first - 2 : last - 1]) for first, last in ranges
@@ -110,11 +117,17 @@ def replace_profile(profile, original, replacement):
 
 def main():
     home = Path(os.environ.get("CODEX_HOME", ""))
-    value = os.environ.get("CODEX_GUIDANCE_GIT_WORKSPACE_MODE", "true")
-    if not home.is_absolute() or value not in ("true", "false"):
-        warn("invalid CODEX_HOME or git_workspace_mode; nothing changed")
+    if not home.is_absolute():
+        warn("invalid CODEX_HOME; nothing changed")
         return 0
-    include_workspace = value == "true"
+    omitted = set()
+    for name, (env, _) in OPTIONAL_SECTIONS.items():
+        value = os.environ.get(env, "true")
+        if value not in ("true", "false"):
+            warn(f"invalid {env}; nothing changed")
+            return 0
+        if value == "false":
+            omitted.add(name)
     profile = home / "AGENTS.md"
     directory = home / "sbx-guidance"
     try:
@@ -129,25 +142,27 @@ def main():
             if known(managed[len(PREPARED) : len(PREPARED) + PREFIX_SIZE]):
                 raise ValueError("upstream guidance reappeared after preparation")
             backup = regular_bytes(directory / "AGENTS.md.bak")
-            verify_files(directory, references(backup, include_workspace))
-            if router.count(GIT_WORKSPACE_LINE) != int(include_workspace):
-                raise ValueError("prepared router differs from the requested workspace mode")
+            verify_files(directory, references(backup, omitted))
+            for name, (_, line) in OPTIONAL_SECTIONS.items():
+                if router.count(line) != int(name not in omitted):
+                    raise ValueError(f"prepared router differs from the requested setting for {name}")
             return 0
         prefix = managed[:PREFIX_SIZE]
         if not known(prefix) or router_start < PREFIX_SIZE:
             raise ValueError("upstream guidance does not match the reviewed baseline")
-        if router.count(GIT_WORKSPACE_LINE) != 1:
+        if any(router.count(line) != 1 for _, line in OPTIONAL_SECTIONS.values()):
             raise ValueError("unrecognized router")
     except (OSError, ValueError) as error:
         warn(f"{error}; AGENTS.md left unchanged")
         return 0
 
     try:
-        expected = references(prefix, include_workspace)
+        expected = references(prefix, omitted)
         prepare_files(directory, expected)
         verify_files(directory, expected)
-        if not include_workspace:
-            managed = managed[:router_start] + router.replace(GIT_WORKSPACE_LINE, b"", 1) + managed[router_end:]
+        for name in omitted:
+            router = router.replace(OPTIONAL_SECTIONS[name][1], b"", 1)
+        managed = managed[:router_start] + router + managed[router_end:]
         replacement = original[:start] + PREPARED + managed[PREFIX_SIZE:] + original[end:]
         replace_profile(profile, original, replacement)
     except (OSError, ValueError) as error:

@@ -14,6 +14,12 @@ args:
     description: Retain Git workspace mode guidance
     env: CODEX_GUIDANCE_GIT_WORKSPACE_MODE
 
+  dotnet_aspire_ipv6:
+    default: "true"
+    enum: ["true", "false"]
+    description: Retain .NET Aspire IPv6 guidance
+    env: CODEX_GUIDANCE_DOTNET_ASPIRE_IPV6
+
 requires: [codex, python]
 
 dockerfile: ./codex-guidance.dockerfile

@@ -43,15 +43,17 @@ YAML
 
 workload=docker.io/sbx/codex@sha256:76428ea7e13945f536ea99abae9e7c8f0fd910990aefbd8ebd2670196928c908
 
-for mode in true false; do
-  name="codex-guidance-check-$(date +%s)-$$-$mode"
-  printf '\nTesting git_workspace_mode=%s (%s)\n' "$mode" "$name"
+for modes in "true true" "true false" "false true" "false false"; do
+  read -r mode aspire <<< "$modes"
+  name="codex-guidance-check-$(date +%s)-$$-$mode-$aspire"
+  printf '\nTesting git_workspace_mode=%s dotnet_aspire_ipv6=%s (%s)\n' "$mode" "$aspire" "$name"
   sbx create --name "$name" \
     --kit "$repo/setup" \
     --kit "$repo/codex-guidance" \
     --kit "$probe/inline-probe" \
     --kit "$probe/progressive-probe" \
     --kit-arg "git_workspace_mode=$mode" \
+    --kit-arg "dotnet_aspire_ipv6=$aspire" \
     "$workload"
   names+="$name"$'\n'
   # exec starts the sandbox if stopped, without launching Codex.
@@ -76,7 +78,7 @@ for mode in true false; do
     cp /tmp/codex-guidance-before.md "$CODEX_HOME/AGENTS.md"
   '
   sbx exec "$name" -- bash -lc runsetup
-  sbx exec -i "$name" -- python3 - "$mode" <<'PY'
+  sbx exec -i "$name" -- python3 - "$mode" "$aspire" <<'PY'
 import hashlib
 import os
 import sys
@@ -96,13 +98,17 @@ assert b"<!-- sbx:kits-section start -->" in before
 assert (refs / "AGENTS.md.bak").read_bytes() == prefix
 
 expected = before[:offset] + b"<!-- codex-guidance:prepared -->\n" + before[offset + len(prefix) :]
-workspace_line = b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n"
-if sys.argv[1] == "false":
-    assert expected.count(workspace_line) == 1
-    expected = expected.replace(workspace_line, b"", 1)
-    assert not (refs / "git-workspace.md").exists()
-else:
-    assert (refs / "git-workspace.md").is_file()
+optional = {
+    "git-workspace.md": (sys.argv[1], b"- Direct workspace edits reach the host; clones do not sync: git-workspace.md.\n"),
+    "dotnet-aspire.md": (sys.argv[2], b"- .NET Aspire IPv6: dotnet-aspire.md.\n"),
+}
+for filename, (value, line) in optional.items():
+    assert expected.count(line) == 1
+    if value == "false":
+        expected = expected.replace(line, b"", 1)
+        assert not (refs / filename).exists()
+    else:
+        assert (refs / filename).is_file()
 assert after == expected, "non-upstream context changed unexpectedly"
 
 lines = prefix.splitlines(keepends=True)
@@ -116,8 +122,9 @@ ranges = {
     "codex.md": ((93, 100), (368, 383)),
     "packages.md": ((384, 392),),
 }
-if sys.argv[1] == "false":
-    del ranges["git-workspace.md"]
+for filename, (value, _) in optional.items():
+    if value == "false":
+        del ranges[filename]
 assert {p.name for p in refs.iterdir()} == set(ranges) | {"AGENTS.md.bak"}
 for filename, pieces in ranges.items():
     expected = b"".join(b"".join(lines[first - 2 : last - 1]) for first, last in pieces)
@@ -147,5 +154,5 @@ PY
     sha256sum -c /tmp/codex-guidance-prepared.sha256
   '
   sbx stop "$name"
-  printf 'PASS: %s\n' "$mode"
+  printf 'PASS: git_workspace_mode=%s dotnet_aspire_ipv6=%s\n' "$mode" "$aspire"
 done
