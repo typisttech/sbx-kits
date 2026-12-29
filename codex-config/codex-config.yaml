@@ -199,8 +199,8 @@ capabilities:
 
         ## Verification and review
 
-        Use `$tstack:verify` to check changes. Unless the user overrides it, use
-        `$tstack:independent-review` after behavior changes, bug fixes, public API changes,
+        Use `$ttstack:verify` to check changes. Unless the user overrides it, use
+        `$ttstack:independent-review` after behavior changes, bug fixes, public API changes,
         significant refactors, substantial tests, or changes to CI, agent rules, specs, docs or
         dependencies that affect behavior. Skip mechanical changes and honor review-only scope.
         If a required skill is missing, stop that step and report it blocked without a fallback.
