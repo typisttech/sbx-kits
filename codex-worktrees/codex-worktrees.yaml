@@ -61,6 +61,6 @@ capabilities:
         ## Worktrees
 
         The parent reuses clean dedicated branches. For work starting on main, unrelated
-        edits or concurrent tasks, create separate worktrees under the configured
-        Codex worktree root (inside the sbx workspace).
+        edits or concurrent tasks, create separate worktrees under
+        `${{ kit.env.WORKSPACE_DIR }}/${{ kit.args.root }}`.
         Keep worktrees and investigation artifacts unless the user requests cleanup.
