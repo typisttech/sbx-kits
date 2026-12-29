@@ -1,5 +1,7 @@
 # sbx kits
 
+See [Codex configuration and review policy](codex-config/README.md) for ttstack setup, model approvals and worktree isolation.
+
 ```bash
 sbx reset --force
 
