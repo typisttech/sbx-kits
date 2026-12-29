@@ -181,26 +181,22 @@ capabilities:
     config:
       delivery: inline
       content: |
-        ## Agent models and delegation
+        ## Delegation
 
-        Resolve model families at runtime for subagents and CLI launches, including those from skills.
-        Use Luna Low first for search and routine verification batches, Sol Low for routine coding,
+        Resolve models at launch for subagents and CLI runs, including skills.
+        Default to Luna Low for search and routine checks, Sol Low for routine coding,
         Sol Medium for complex changes, Sol High for difficult debugging and Astra Medium for independent reviews.
-        If a default is unavailable, disclose an equivalent or cheaper capable substitute.
-        Ask before substituting a model the user requested.
+        If unavailable, disclose an equivalent or cheaper capable substitute.
+        Ask before replacing a user-selected model.
 
-        Astra High or above and Sol Extra High or above always require explicit user approval.
-        A direct request counts. Explain the need and scope when asking. Approval covers the task
-        and its resumptions. Ask again for new rounds unless explicitly covered.
+        Astra High or above and Sol Extra High or above require explicit user approval.
+        A direct request counts. Explain the need and scope when asking.
+        Approval covers task resumptions. New rounds need approval unless explicitly covered.
 
-        Give each delegate a bounded task, completion criterion and minimal fresh context.
-        Assign separate ownership for parallel edits.
-        Run trivial commands directly. The parent checks the integrated result.
+        Run trivial commands directly. Give each delegate a bounded task, minimal context
+        and a completion criterion. Separate parallel edits. Check the integrated result.
 
-        ## Verification and review
+        ## Checks
 
-        Use `$ttstack:verify` to check changes. Unless the user overrides it, use
-        `$ttstack:independent-review` after behavior changes, bug fixes, public API changes,
-        significant refactors, substantial tests, or changes to CI, agent rules, specs, docs or
-        dependencies that affect behavior. Skip mechanical changes and honor review-only scope.
-        If a required skill is missing, stop that step and report it blocked without a fallback.
+        Use `$ttstack:verify` and follow `$ttstack:independent-review` triggers unless overridden.
+        If a required skill is missing, report that step blocked without substitution.

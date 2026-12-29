@@ -63,7 +63,6 @@ capabilities:
       content: |
         ## Worktrees
 
-        The parent coordinates worktrees under `/home/agent/.codex/worktrees`.
-        Reuse a clean dedicated branch. Isolate work starting on main, unrelated edits and
-        concurrent implementations in separate worktrees. Leave worktrees and investigation
-        artifacts in place unless the user requests cleanup.
+        The parent reuses clean dedicated branches. For work starting on main, unrelated
+        edits or concurrent tasks, create separate worktrees under `/home/agent/.codex/worktrees`.
+        Keep worktrees and investigation artifacts unless the user requests cleanup.
