@@ -14,7 +14,7 @@ args:
     description: Retain Git workspace mode guidance
     env: CODEX_GUIDANCE_GIT_WORKSPACE_MODE
 
-requires: [codex]
+requires: [codex, python]
 
 dockerfile: ./codex-guidance.dockerfile
 

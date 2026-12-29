@@ -59,7 +59,7 @@ hooks or start SBX. On a Mac with SBX and Docker kit building configured, run
 the following script from a checked-out revision:
 
 ```bash
-bash codex-guidance/checks/verify-in-sbx.sh
+bash codex-guidance/scripts/verify-in-sbx.sh
 ```
 
 This creates uniquely named disposable sandboxes without a host workspace
