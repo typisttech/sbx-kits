@@ -30,8 +30,8 @@ extracts verbatim sections into `$CODEX_HOME/sbx-guidance/`. It retains an unind
 backup at `$CODEX_HOME/sbx-guidance/AGENTS.md.bak` containing only the two original
 upstream guidance bodies, not the entire `AGENTS.md`. Unknown content is left
 intact with a warning; this takes precedence over either opt-out. Repeated setup
-verifies the references rather than overwriting them. A damaged prepared profile produces a warning; a
-collision or failure while writing new references aborts preparation without
+verifies the references rather than overwriting them. A damaged prepared profile
+produces a warning; a collision or failure while writing new references aborts preparation without
 changing `AGENTS.md`.
 
 ## Reviewed baseline
@@ -50,9 +50,51 @@ profile; upstream text is not copied into this repository. Historical
 examples are not necessarily valid for newer sbx releases or credential
 configurations.
 
-When the original text changes, review a fresh default profile, update the
-known prefix size, hash and section ranges together, and run the manual
-verification before supporting that baseline.
+## Refresh the baseline
+
+When sbx or the Codex workload changes its guidance, capture a fresh default
+profile without custom kits or a workspace mount. Do not start an agent:
+
+```bash
+name="codex-guidance-baseline-$(date +%s)-$$"
+sbx create --name "$name" codex
+sbx exec "$name" -- sh -ec 'cat "$CODEX_HOME/AGENTS.md"' > default-AGENTS.md
+sbx stop "$name"
+```
+
+Review the new text against a previous known backup. Use the exact installed
+sbx version and resolved Codex workload digest from the sandbox. Compute the
+new prefix size and SHA-256 without normalizing whitespace or line endings:
+
+```bash
+python3 - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+
+data = Path("default-AGENTS.md").read_bytes()
+start = b"<!-- sbx:guidance start -->\n"
+end = b"<!-- sbx:guidance end -->"
+assert data.startswith(start) and data.count(start) == data.count(end) == 1
+prefix = data[len(start):data.index(end)]
+print("PREFIX_SIZE =", len(prefix))
+print("PREFIX_SHA256 =", sha256(prefix).hexdigest())
+PY
+nl -ba default-AGENTS.md
+```
+
+1. Update `PREFIX_SIZE`, `PREFIX_SHA256` and `SECTIONS` together in
+   [prepare.py](files/opt/codex-guidance/prepare.py). The section ranges use
+   inclusive line numbers from the numbered file, with the opening marker at
+   line 1. Account for every upstream line exactly once, including blank lines.
+   Do not include either managed marker. Review the sections and optional
+   router entries if headings or topics change.
+2. Update the reviewed versions, workload digest and prefix metadata above.
+   Update the pinned workload, prefix metadata and expected section ranges in
+   [verify-in-sbx.sh](scripts/verify-in-sbx.sh).
+3. Run the manual verification below before accepting the new baseline.
+
+Do not merely update the hash: section boundaries may have shifted. Until the
+new baseline is reviewed, keep the warning-and-preserve behavior.
 
 ## Verification
 
