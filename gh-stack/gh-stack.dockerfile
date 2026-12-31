@@ -15,5 +15,7 @@ RUN set -eux; \
     chmod +x /out/opt/gh-stack/gh-stack; \
     /out/opt/gh-stack/gh-stack --version | grep -Fxq "gh stack version ${GH_STACK_VERSION}"
 
+RUN chown -R 0:0 /out
+
 FROM scratch
 COPY --from=build /out/ /
