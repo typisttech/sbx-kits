@@ -1,0 +1,36 @@
+# syntax=docker/sandbox-kit:3
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+schemaVersion: "3"
+displayName: gh-stack
+sourceUrl: https://github.com/github/gh-stack
+licenses: [MIT]
+
+kind: mixin
+
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "0.3.0"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: gh-stack release to install
+    buildArg: GH_STACK_VERSION
+
+provides: ["gh-stack@${{ kit.args.version }}"]
+
+requires: [deb/gh, deb/git]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: cd /opt/gh-stack && gh extension install .
+          user: "1000"
+          description: Register gh-stack with the agent's GitHub CLI
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        ## gh-stack
+
+        `gh stack` ${{ kit.args.version }} is installed as a GitHub CLI extension.

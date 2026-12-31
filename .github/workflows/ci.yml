@@ -31,6 +31,7 @@ jobs:
           - codex-worktrees
           - composer
           - composer-normalize
+          - gh-stack
           - git-config
           - github-auth
           - go
