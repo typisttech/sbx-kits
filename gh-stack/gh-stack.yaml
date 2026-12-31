@@ -2,7 +2,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
 schemaVersion: "3"
 displayName: gh-stack
-description: Install the GitHub CLI extension for stacked pull requests
 sourceUrl: https://github.com/github/gh-stack
 licenses: [MIT]
 
@@ -35,5 +34,3 @@ capabilities:
         ## gh-stack
 
         `gh stack` ${{ kit.args.version }} is installed as a GitHub CLI extension.
-
-        Run `gh stack --help` for commands to manage stacked branches and pull requests.
