@@ -26,6 +26,3 @@ capabilities:
         ## arbitre
 
         `arbitre` ${{ kit.args.version }} is installed and on `PATH`.
-
-        Run `arbitre` to lint GitHub Actions workflows, composite actions
-        and Dependabot configuration.
