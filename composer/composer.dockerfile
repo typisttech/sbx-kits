@@ -20,7 +20,7 @@ RUN set -eux; \
         --install-dir /tmp/composer/bin \
         --filename composer; \
     rm -f composer-setup.php; \
-    chmod +x /tmp/composer/bin/composer; \
+    chmod 0755 /tmp/composer/bin/composer; \
     /tmp/composer/bin/composer --version | grep -Fq "Composer version ${COMPOSER_VERSION}"; \
     mkdir -p /out/usr/local/bin; \
     mv /tmp/composer/bin/composer /out/usr/local/bin/composer
