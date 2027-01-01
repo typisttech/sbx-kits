@@ -48,8 +48,6 @@ capabilities:
       content: |
         ## GitHub authentication
 
-        `gh` is installed and on `PATH`.
-
         Authentication is proxy-managed: `GH_TOKEN` is set to a sentinel and the
         real credential is injected on requests to GitHub domains.
         Never print or copy the token; it is not the real value anyway.

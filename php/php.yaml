@@ -66,12 +66,3 @@ capabilities:
             php --version | grep -Fq "PHP ${{ kit.args.version }}"
           user: "0"
           description: Install PHP via apt
-
-  - type: com.docker.sandbox/agent-context@2
-    config:
-      content: |
-        ## PHP
-
-        PHP ${{ kit.args.version }} is installed and on `PATH`.
-
-        Don't raise minimum PHP requirement `composer.json` above ${{ kit.args.version }}.
