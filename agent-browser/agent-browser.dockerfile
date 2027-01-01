@@ -17,7 +17,7 @@ RUN set -eux; \
     mkdir -p /tmp/agent-browser/bin; \
     curl -fsSL "https://github.com/vercel-labs/agent-browser/releases/download/v${AGENT_BROWSER_VERSION}/agent-browser-linux-${target}" \
         -o /tmp/agent-browser/bin/agent-browser; \
-    chmod +x /tmp/agent-browser/bin/agent-browser; \
+    chmod 0755 /tmp/agent-browser/bin/agent-browser; \
     mkdir -p /out/usr/local/bin; \
     mv /tmp/agent-browser/bin/agent-browser /out/usr/local/bin/agent-browser;\
     /out/usr/local/bin/agent-browser --version | grep -Fq "agent-browser ${AGENT_BROWSER_VERSION}"
@@ -37,8 +37,20 @@ RUN set -eux; \
 
 RUN chown -R 0:0 /out
 
+FROM alpine:3 AS skill
+
+RUN apk add --no-cache ca-certificates git github-cli
+
+ARG AGENT_BROWSER_VERSION
+
+RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
+    gh skill install vercel-labs/agent-browser skills/agent-browser --pin "v${AGENT_BROWSER_VERSION}" --dir /out/opt/agent-browser/skills
+
+RUN chown -R 0:0 /out
+
 FROM scratch
 COPY --from=build /out/ /
+COPY --from=skill /out/ /
 ENV AGENT_BROWSER_CA_CERT="/opt/agent-browser/sbx-proxy-ca.crt" \
     AGENT_BROWSER_NO_VERSION_CHECK="1" \
     AGENT_BROWSER_SKILLS_DIR="/opt/agent-browser/skill-data"
