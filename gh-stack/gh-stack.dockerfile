@@ -15,8 +15,7 @@ RUN set -eux; \
     chmod 0755 /out/opt/gh-stack/gh-stack; \
     /out/opt/gh-stack/gh-stack --version | grep -Fxq "gh stack version ${GH_STACK_VERSION}"
 
-RUN chown -R 0:0 /out \
-    && chmod -R u=rwX,go=rX /out
+RUN chown -R 0:0 /out
 
 FROM alpine:3 AS skill
 
@@ -27,8 +26,7 @@ ARG GH_STACK_VERSION
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     gh skill install github/gh-stack skills/gh-stack --pin "v${GH_STACK_VERSION}" --dir /out/opt/gh-stack/skills
 
-RUN chown -R 0:0 /out \
-    && chmod -R u=rwX,go=rX /out
+RUN chown -R 0:0 /out
 
 FROM scratch
 COPY --from=build /out/ /
