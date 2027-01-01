@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "automerge": false,
+  "draftPR": true,
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "ignoreUnstable": true,
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "internalChecksAsSuccess": true,
+  "prCreation": "not-pending",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^[^/]+/[^/]+\\.yaml$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)    # renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\r?\\n    default: \"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v?(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Allow immediate updates to Go, Composer, govulncheck and zizmor",
+      "matchPackageNames": [
+        "golang",
+        "composer/composer",
+        "golang.org/x/vuln",
+        "zizmorcore/zizmor"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
+}

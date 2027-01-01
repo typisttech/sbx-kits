@@ -12,6 +12,7 @@ version: "${{ kit.args.version }}"
 
 args:
   version:
+    # renovate: datasource=packagist depName=ergebnis/composer-normalize
     default: "2.59.0"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: composer-normalize release to use
