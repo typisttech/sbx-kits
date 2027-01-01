@@ -17,8 +17,7 @@ args:
 requires:
   - codex
   - deb/coreutils # For realpath
-  - deb/grep
-  - deb/jq
+  - python # Python 3.11+ for tomllib
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
@@ -42,14 +41,23 @@ capabilities:
               exit 1
             fi
 
-            config="${CODEX_HOME}/config.toml"
-            if grep -Eq '^[[:space:]]*\[[[:space:]]*desktop[[:space:]]*\]' "${config}"; then
-              printf 'Cannot append [desktop] twice: %s\n' "${config}" >&2
-              exit 1
-            fi
+            python3 -I - "${CODEX_HOME}/config.toml" "${worktrees}" <<'PYTHON'
+            import json
+            import sys
+            import tomllib
 
-            root=$(jq -cn --arg path "${worktrees}" '$path')
-            printf '\n[desktop]\ngit-worktree-root = %s\n' "${root}" >> "${config}"
+            _, config, worktrees = sys.argv
+            root = json.dumps(worktrees, ensure_ascii=False)
+            addition = f"\n[desktop]\ngit-worktree-root = {root}\n"
+
+            with open(config, "a+", encoding="utf-8") as file:
+                file.seek(0)
+                try:
+                    tomllib.loads(file.read() + addition)
+                except tomllib.TOMLDecodeError as error:
+                    sys.exit(f"Cannot append [desktop] to {config}: {error}")
+                file.write(addition)
+            PYTHON
           user: "1000"
           env: [CODEX_HOME, WORKSPACE_DIR, CODEX_WORKTREES_ROOT]
           description: Configure Codex worktrees in the sbx workspace
