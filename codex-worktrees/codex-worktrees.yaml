@@ -17,7 +17,7 @@ args:
 requires:
   - codex
   - deb/coreutils # For realpath
-  - python # Python 3.11+ for tomllib
+  - deb/jq
 
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
@@ -41,23 +41,18 @@ capabilities:
               exit 1
             fi
 
-            python3 -I - "${CODEX_HOME}/config.toml" "${worktrees}" <<'PYTHON'
-            import json
-            import sys
-            import tomllib
+            config="${CODEX_HOME}/config.toml"
+            check=$(mktemp -d "${CODEX_HOME}/worktrees.XXXXXXXX")
+            trap 'rm -rf -- "$check"' EXIT
 
-            _, config, worktrees = sys.argv
-            root = json.dumps(worktrees, ensure_ascii=False)
-            addition = f"\n[desktop]\ngit-worktree-root = {root}\n"
-
-            with open(config, "a+", encoding="utf-8") as file:
-                file.seek(0)
-                try:
-                    tomllib.loads(file.read() + addition)
-                except tomllib.TOMLDecodeError as error:
-                    sys.exit(f"Cannot append [desktop] to {config}: {error}")
-                file.write(addition)
-            PYTHON
+            root=$(jq -cn --arg path "$worktrees" '$path')
+            printf '\n[desktop]\ngit-worktree-root = %s\n' "$root" > "$check/addition"
+            if [ -f "$config" ]; then
+              cat "$config" > "$check/config.toml"
+            fi
+            cat "$check/addition" >> "$check/config.toml"
+            CODEX_HOME="$check" codex features list >/dev/null
+            cat "$check/addition" >> "$config"
           user: "1000"
           env: [CODEX_HOME, WORKSPACE_DIR, CODEX_WORKTREES_ROOT]
           description: Configure Codex worktrees in the sbx workspace
