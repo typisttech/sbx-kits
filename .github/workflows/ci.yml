@@ -26,6 +26,7 @@ jobs:
       matrix:
         kit:
           - agent-browser
+          - arbitre
           - codex-config
           - codex-guidance
           - codex-worktrees
