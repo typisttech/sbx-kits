@@ -14,6 +14,9 @@ args:
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: agent-browser release to install
     buildArg: AGENT_BROWSER_VERSION
+  github_token:
+    description: GitHub API token for gh skill install
+    buildSecret: GH_TOKEN
 
 provides: ["agent-browser@${{ kit.args.version }}"]
 
@@ -22,6 +25,10 @@ requires:
   - deb/coreutils # For base64
 
 capabilities:
+  - type: com.docker.sandbox/agent-skill@1
+    config:
+      path: /opt/agent-browser/skills/agent-browser
+
   - type: com.docker.sandbox/network-policy@2
     config:
       install:

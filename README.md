@@ -43,8 +43,6 @@ sbx skills add cursor/plugins \
 --skill technical-writing \
 --skill unslop
 
-sbx skills add vercel-labs/agent-browser --skill agent-browser
-
 sbx daemon restart && \
 sbx diagnose
 
@@ -67,4 +65,4 @@ kit-tck inspect -layout ${LAYOUT} dev
 kit-tck validate -layout ${LAYOUT} dev
 ```
 
-When building `gh-stack`, export `GH_TOKEN` and add `--secret id=GH_TOKEN,env=GH_TOKEN` to the build command. GitHub CLI uses it to install the skill from the same release tag as the extension.
+When building `agent-browser` or `gh-stack`, export `GH_TOKEN` and add `--secret id=GH_TOKEN,env=GH_TOKEN` to the build command. GitHub CLI uses it to install the skill from the same release tag as the binary.
