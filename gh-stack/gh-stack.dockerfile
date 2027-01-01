@@ -12,10 +12,24 @@ RUN set -eux; \
     mkdir -p /out/opt/gh-stack; \
     curl -fsSL "https://github.com/github/gh-stack/releases/download/v${GH_STACK_VERSION}/linux-${TARGETARCH}" \
         -o /out/opt/gh-stack/gh-stack; \
-    chmod +x /out/opt/gh-stack/gh-stack; \
+    chmod 0755 /out/opt/gh-stack/gh-stack; \
     /out/opt/gh-stack/gh-stack --version | grep -Fxq "gh stack version ${GH_STACK_VERSION}"
 
-RUN chown -R 0:0 /out
+RUN chown -R 0:0 /out \
+    && chmod -R u=rwX,go=rX /out
+
+FROM alpine:3 AS skill
+
+RUN apk add --no-cache ca-certificates git github-cli
+
+ARG GH_STACK_VERSION
+
+RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
+    gh skill install github/gh-stack skills/gh-stack --pin "v${GH_STACK_VERSION}" --dir /out/opt/gh-stack/skills
+
+RUN chown -R 0:0 /out \
+    && chmod -R u=rwX,go=rX /out
 
 FROM scratch
 COPY --from=build /out/ /
+COPY --from=skill /out/ /
