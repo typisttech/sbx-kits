@@ -18,11 +18,3 @@ args:
     buildArg: ARBITRE_VERSION
 
 provides: ["arbitre@${{ kit.args.version }}"]
-
-capabilities:
-  - type: com.docker.sandbox/agent-context@2
-    config:
-      content: |
-        ## arbitre
-
-        `arbitre` ${{ kit.args.version }} is installed and on `PATH`.
