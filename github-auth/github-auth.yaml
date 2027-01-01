@@ -33,7 +33,6 @@ capabilities:
       service: github
       phase: [runtime]
       apiKey:
-        # name: GH_TOKEN
         proxyManaged: true
         inject:
           - {domain: api.github.com, header: Authorization, format: "Bearer %s"}
