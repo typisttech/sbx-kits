@@ -27,10 +27,3 @@ capabilities:
         - command: cd /opt/gh-stack && gh extension install .
           user: "1000"
           description: Register gh-stack with the agent's GitHub CLI
-
-  - type: com.docker.sandbox/agent-context@2
-    config:
-      content: |
-        ## gh-stack
-
-        `gh stack` ${{ kit.args.version }} is installed as a GitHub CLI extension.

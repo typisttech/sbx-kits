@@ -77,10 +77,6 @@ capabilities:
       content: |
         ## Composer
 
-        Composer ${{ kit.args.version }} is installed at `/usr/local/bin/composer` and on `PATH`.
-
-        `COMPOSER_HOME` is `/opt/composer`.
-
         Composer is authenticated to GitHub. Authentication is proxy-managed. The token is set to
         a sentinel and the real credential is injected on requests to GitHub.
 

@@ -195,8 +195,3 @@ capabilities:
 
         Run trivial commands directly. Give each delegate a bounded task, minimal context
         and a completion criterion. Separate parallel edits. Check the integrated result.
-
-        ## Checks
-
-        Use `$ttstack:verify` and follow `$ttstack:independent-review` triggers unless overridden.
-        If a required skill is missing, report that step blocked without substitution.
