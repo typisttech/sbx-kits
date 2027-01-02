@@ -31,3 +31,4 @@ RUN chown -R 0:0 /out
 FROM scratch
 COPY --from=build /out/ /
 COPY --from=skill /out/ /
+ENV GH_STACK_NO_UPDATE_NOTIFIER=1
