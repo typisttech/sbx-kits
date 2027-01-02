@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM dhi.io/debian-base:trixie-dev AS build
+FROM dhi.io/debian-base:trixie-dev AS build
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -14,24 +14,15 @@ ARG RTK_VERSION
 ARG RTK_INSTALL_SH_REF
 
 RUN set -eux; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      amd64/*|arm64/*) ;; \
+      *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://raw.githubusercontent.com/rtk-ai/rtk/${RTK_INSTALL_SH_REF}/install.sh" \
+      | PATH="${RTK_INSTALL_DIR}:${PATH}" RTK_VERSION="v${RTK_VERSION}" sh; \
     mkdir -p /out/usr/local/bin; \
-    if [ "${BUILDPLATFORM}" = "${TARGETPLATFORM}" ]; then \
-        curl -fsSL "https://raw.githubusercontent.com/rtk-ai/rtk/${RTK_INSTALL_SH_REF}/install.sh" \
-          | PATH="${RTK_INSTALL_DIR}:${PATH}" RTK_VERSION="v${RTK_VERSION}" sh; \
-        mv "${RTK_INSTALL_DIR}/rtk" /out/usr/local/bin/rtk; \
-        /out/usr/local/bin/rtk --version | grep -Fq "rtk ${RTK_VERSION}"; \
-    else \
-        case "${TARGETARCH}/${TARGETVARIANT}" in \
-          amd64/*) target=x86_64 ;; \
-          arm64/*) target=aarch64 ;; \
-          *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
-        esac; \
-        url="https://github.com/rtk-ai/rtk/releases/download/v${RTK_VERSION}"; \
-        archive="rtk-${target}-unknown-linux-musl.tar.gz"; \
-        curl -fsSL "${url}/${archive}" -o "${archive}"; \
-        curl -fsSL "${url}/checksums.txt" | grep -F "  ${archive}" | sha256sum -c -; \
-        tar -xz -C /out/usr/local/bin -f "${archive}" rtk; \
-    fi
+    mv "${RTK_INSTALL_DIR}/rtk" /out/usr/local/bin/rtk;\
+    /out/usr/local/bin/rtk --version | grep -Fq "rtk ${RTK_VERSION}"
 
 RUN chown -R 0:0 /out
 
