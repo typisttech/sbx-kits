@@ -5,14 +5,21 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
 
-ARG GO_VERSION
+ARG TARGETPLATFORM
 ARG TARGETARCH
+ARG TARGETVARIANT
+ARG GO_VERSION
 
 # Unpack the official release under /out, then check the binary reports the
 # version this kit claims to provide. A wrong pin fails the build.
 RUN set -eux; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      arm/v6|arm/v7) target=armv6l ;; \
+      arm/*) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
+      *) target="${TARGETARCH}" ;; \
+    esac; \
     mkdir -p /out/usr/local; \
-    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" \
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${target}.tar.gz" \
       | tar -xz -C /out/usr/local; \
     /out/usr/local/go/bin/go version | grep -Fq "go${GO_VERSION} "
 
