@@ -5,14 +5,16 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl git \
   && rm -rf /var/lib/apt/lists/*
 
+ARG TARGETPLATFORM
 ARG TARGETARCH
+ARG TARGETVARIANT
 ARG AGENT_BROWSER_VERSION
 
 RUN set -eux; \
-    case "${TARGETARCH}" in \
-      amd64) target=x64 ;; \
-      arm64) target=arm64 ;; \
-      *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      amd64/*) target=x64 ;; \
+      arm64/*) target=arm64 ;; \
+      *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
     esac; \
     mkdir -p /tmp/agent-browser/bin; \
     curl -fsSL "https://github.com/vercel-labs/agent-browser/releases/download/v${AGENT_BROWSER_VERSION}/agent-browser-linux-${target}" \
