@@ -9,6 +9,7 @@ updates:
       - /go
       - /php
       - /rtk
+      - /shellcheck
       - /telemetry
       - /zizmor
     schedule:

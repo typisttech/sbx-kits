@@ -42,6 +42,7 @@ jobs:
           - rails
           - rtk
           - setup
+          - shellcheck
           - telemetry
           - zizmor
     steps:
