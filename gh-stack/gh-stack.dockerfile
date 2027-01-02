@@ -5,10 +5,16 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
 
+ARG TARGETPLATFORM
 ARG TARGETARCH
+ARG TARGETVARIANT
 ARG GH_STACK_VERSION
 
 RUN set -eux; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      amd64/*|arm64/*|386/*|arm/v7) ;; \
+      *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
+    esac; \
     mkdir -p /out/opt/gh-stack; \
     curl -fsSL "https://github.com/github/gh-stack/releases/download/v${GH_STACK_VERSION}/linux-${TARGETARCH}" \
         -o /out/opt/gh-stack/gh-stack; \
