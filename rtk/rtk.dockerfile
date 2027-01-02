@@ -14,7 +14,7 @@ RUN set -eux; \
       | PATH="${RTK_INSTALL_DIR}:${PATH}" RTK_VERSION="v${RTK_VERSION}" sh; \
     mkdir -p /out/usr/local/bin; \
     mv "${RTK_INSTALL_DIR}/rtk" /out/usr/local/bin/rtk;\
-    /out/usr/local/bin/rtk --version | grep -Fq "rtk ${RTK_VERSION}"
+    /out/usr/local/bin/rtk --version | grep -Fxq "rtk ${RTK_VERSION}"
 
 RUN chown -R 0:0 /out
 
