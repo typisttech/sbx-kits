@@ -1,11 +1,10 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM dhi.io/debian-base:trixie-dev AS build
+FROM dhi.io/debian-base:trixie-dev AS build
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl gzip tar \
   && rm -rf /var/lib/apt/lists/*
 
-ARG BUILDPLATFORM
 ARG TARGETPLATFORM
 ARG TARGETARCH
 ARG TARGETVARIANT
@@ -23,9 +22,7 @@ RUN set -eux; \
     curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.${target}.tar.gz" \
         | tar -xz -C /out/usr/local/bin --strip-components=1 "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"; \
     chmod 0755 /out/usr/local/bin/shellcheck; \
-    if [ "${BUILDPLATFORM}" = "${TARGETPLATFORM}" ]; then \
-        /out/usr/local/bin/shellcheck --version | grep -Fxq "version: ${SHELLCHECK_VERSION}"; \
-    fi
+    /out/usr/local/bin/shellcheck --version | grep -Fxq "version: ${SHELLCHECK_VERSION}"
 
 RUN chown -R 0:0 /out
 
