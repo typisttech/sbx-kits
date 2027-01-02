@@ -5,14 +5,16 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl \
   && rm -rf /var/lib/apt/lists/*
 
+ARG TARGETPLATFORM
 ARG TARGETARCH
+ARG TARGETVARIANT
 ARG ZIZMOR_VERSION
 
 RUN set -eux; \
-    case "${TARGETARCH}" in \
-      amd64) target=x86_64 ;; \
-      arm64) target=aarch64 ;; \
-      *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      amd64/*) target=x86_64 ;; \
+      arm64/*) target=aarch64 ;; \
+      *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
     esac; \
     mkdir -p /tmp/zizmor/bin; \
     curl -fsSL "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-${target}-unknown-linux-gnu.tar.gz" \
