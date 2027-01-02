@@ -2,16 +2,23 @@
 FROM dhi.io/debian-base:trixie-dev AS build
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends bash ca-certificates curl tar \
+  && apt-get install -y --no-install-recommends ca-certificates curl gzip tar \
   && rm -rf /var/lib/apt/lists/*
 
+ARG TARGETPLATFORM
+ARG TARGETARCH
+ARG TARGETVARIANT
 ARG ARBITRE_VERSION
 
 RUN set -eux; \
+    case "${TARGETARCH}/${TARGETVARIANT}" in \
+      amd64/*|arm64/*|386/*) target="${TARGETARCH}" ;; \
+      arm/v6|arm/v7) target=armv6 ;; \
+      *) echo "unsupported platform: ${TARGETPLATFORM}" >&2; exit 1 ;; \
+    esac; \
     mkdir -p /out/usr/local/bin; \
-    curl -fsSL "https://raw.githubusercontent.com/jdx/arbitre/7a7f6425ae6be844ae1f26b08d837b41a190ba15/scripts/download-arbitre.bash" \
-        -o /tmp/download-arbitre.bash; \
-    bash /tmp/download-arbitre.bash "${ARBITRE_VERSION}" /out/usr/local/bin; \
+    curl -fsSL "https://github.com/jdx/arbitre/releases/download/v${ARBITRE_VERSION}/arbitre_${ARBITRE_VERSION}_linux_${target}.tar.gz" \
+        | tar -xz -C /out/usr/local/bin arbitre; \
     /out/usr/local/bin/arbitre --version | grep -Fxq "${ARBITRE_VERSION}"
 
 RUN chown -R 0:0 /out
