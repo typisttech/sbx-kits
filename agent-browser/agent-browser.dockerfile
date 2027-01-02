@@ -22,7 +22,7 @@ RUN set -eux; \
     chmod 0755 /tmp/agent-browser/bin/agent-browser; \
     mkdir -p /out/usr/local/bin; \
     mv /tmp/agent-browser/bin/agent-browser /out/usr/local/bin/agent-browser;\
-    /out/usr/local/bin/agent-browser --version | grep -Fq "agent-browser ${AGENT_BROWSER_VERSION}"
+    /out/usr/local/bin/agent-browser --version | grep -Fxq "agent-browser ${AGENT_BROWSER_VERSION}"
 
 RUN set -eux; \
     mkdir -p /tmp/agent-browser/repo; \
