@@ -3,7 +3,8 @@
 ## Sandbox setup
 
 ```bash
-sbx reset --force
+sbx reset --force && \
+sbx login
 
 sbx settings set diagnostics.autoUpload no && \
 sbx settings set model.server.enabled false && \
@@ -13,8 +14,6 @@ sbx settings set clipboard.textCopy true && \
 sbx settings set telemetry.disabled true && \
 sbx settings set feature.ssh true && \
 sbx daemon restart
-
-sbx login
 
 sbx policy init balanced
 
