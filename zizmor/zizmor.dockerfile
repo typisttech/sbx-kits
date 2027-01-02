@@ -21,7 +21,7 @@ RUN set -eux; \
         | tar -xz -C /tmp/zizmor/bin; \
     mkdir -p /out/usr/local/bin; \
     mv /tmp/zizmor/bin/zizmor /out/usr/local/bin/zizmor;\
-    /out/usr/local/bin/zizmor --version | grep -Fq "zizmor ${ZIZMOR_VERSION}"
+    /out/usr/local/bin/zizmor --version | grep -Fxq "zizmor ${ZIZMOR_VERSION}"
 
 RUN set -eux; \
     mkdir -p /out/opt/zizmor; \
