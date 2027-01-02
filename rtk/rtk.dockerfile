@@ -6,7 +6,6 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 ENV RTK_INSTALL_DIR="/tmp/rtk/bin"
-ARG BUILDPLATFORM
 ARG TARGETPLATFORM
 ARG TARGETARCH
 ARG TARGETVARIANT
