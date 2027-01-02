@@ -29,7 +29,7 @@ ARG GOVULNCHECK_VERSION
 
 RUN set -eux; \
     /out/usr/local/go/bin/go install golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}; \
-    /go/bin/govulncheck --version | grep -Fq "govulncheck@v${GOVULNCHECK_VERSION}"; \
+    /go/bin/govulncheck --version | grep -Fxq "Scanner: govulncheck@v${GOVULNCHECK_VERSION}"; \
     mkdir -p /out/opt/go/bin; \
     mv /go/bin/govulncheck /out/opt/go/bin/govulncheck
 
