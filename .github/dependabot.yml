@@ -4,7 +4,10 @@ updates:
   - package-ecosystem: docker
     directories:
       - /agent-browser
+      - /arbitre
+      - /codex-guidance
       - /composer
+      - /gh-stack
       - /git-config
       - /go
       - /php
